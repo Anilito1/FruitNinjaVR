@@ -97,3 +97,8 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# Fichier solution genere par IDE
+Fruit_Ninja.slnx
+*.pdf
+*.tex
