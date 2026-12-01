@@ -19,6 +19,9 @@ les configurations Addressables, les variantes et les mesures brutes (`docs/part
 
 ## Ouvrir le projet
 
+- **Git LFS requis** : les assets binaires (modèles, textures dont la skybox `.exr` de 70 Mo,
+  audio, polices) sont suivis par LFS (`.gitattributes`). Installer [git-lfs](https://git-lfs.com)
+  puis `git lfs install` avant de cloner, ou `git lfs pull` après un clone sans LFS.
 - Unity **6000.0.56f1** (version exacte). Modules : Windows Build Support (IL2CPP) pour le PCVR,
   Android Build Support (SDK, NDK, OpenJDK) pour le Quest.
 - Versionnés : `Assets` (avec les `.meta`), `Packages`, `ProjectSettings`. `Library` et `Builds`
