@@ -13,16 +13,19 @@ en scratch (FruitNinjaVR_apres_bench_SANS_KATANA.apk.bak).
 - `[AssetLoader] Préchargement terminé. fallback=False handles=3` — AUCUN échec.
 - `[GameFX] variante utilisée : Quest` — jus 8, explosion 4.
 - Parties : 25/13/37 coupes (25,5/16,9/33,8 s), 3 touches + 1 explosion chacune.
-  Scénario NON identique au run avant (51 coupes/70,7 s) ni au PC : la physique à 72 fps
+  Scénario NON identique au run avant (51 coupes/59,6 s hors pic) ni au PC : la physique à 72 fps
   rend la séquence sensible à l'état initial (cf. mesures-avant-quest/protocole.md).
   Comparaison normalisée par coupe et par minute dans comparatif-quest.csv et le rapport.
 - VrApi : 72/72 FPS (73/72 dominant), App moyen 8,87 ms, CPU&GPU moyen 12,44 ms
   (avant : 8,62 / 13,31). 1 frame à 1 FPS = fin de run (quit), pas une régression.
 
 ## Chiffres clés (frames.csv, pic système >1 s exclu des deux côtés)
+Le pic (frame 2900 du run avant, 10 773 ms) est exclu des moyennes ET des durées :
+les taux par minute du comparatif-quest.csv utilisent la durée hors pic (59,6 s avant,
+77,1 s après), pas le temps mural (70,4 / 77,1 s).
 | | Avant | Après |
 |---|---|---|
-| Frames / durée | 4275 / 70,7 s | 5541 / 77,4 s |
+| Frames / durée hors pic | 4275 / 59,6 s | 5541 / 77,1 s |
 | Coupes totales | 51 | 75 |
 | CPU moyen / p95 (ms) | 13,95 / 14,57 | 13,91 / 14,38 |
 | GC alloc (ko/frame) | 1,23 | 1,17 |

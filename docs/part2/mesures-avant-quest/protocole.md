@@ -32,7 +32,9 @@ Le run de référence archivé ici est le run 3 (13/25/13).
 ## Pic système (frame 2900)
 Une frame à 10 773 ms avec chute mémoire de 544 Mo en pleine partie 2 : événement
 système Quest (pas du code jeu — les runs 1 et 2 ne l'ont pas). Exclu des moyennes
-« hors pic » du rapport ; documenté, pas masqué.
+« hors pic » du rapport ET des durées (durée hors pic 59,6 s contre 70,4 s de temps
+mural) : les taux par minute du comparatif utilisent la durée hors pic. Documenté,
+pas masqué.
 
 ## Fichiers
 - bench-summary.json / frames.csv / summary.csv : run 3 (référence).

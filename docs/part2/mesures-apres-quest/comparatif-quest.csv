@@ -6,7 +6,7 @@ CPU p99 (ms),15.0606,14.8253,ms
 CPU max (ms),213.2283,303.2217,ms
 Allocations GC totales (Mo),5.15,6.36,Mo
 Alloc GC moyenne (ko/frame),1.23,1.17,ko
-Alloc GC max (ko/frame),591.25,456.78,ko
+Alloc GC max hors pic (ko/frame),315.96,456.78,ko
 Collectes GC,28,38,count
 Mémoire utilisée début (Mo),816.042,818.173,Mo
 Mémoire utilisée fin (Mo),844.997,893.758,Mo
@@ -27,7 +27,8 @@ Fruits coupés total,13,37,count
 Bombes touchées total,3,3,count
 Explosions total,3,3,count
 Coupes totales (scénario non identique),51,75,count
-Durée totale (s),70.7,77.4,s
+Durée murale (s),70.4,77.1,s
+Durée hors pic (s),59.6,77.1,s
 GC alloc par coupe (ko),103.4,86.8,ko
-GC alloc par minute (Mo),4.37,4.93,Mo/min
-Collectes GC par minute,23.8,29.4,count/min
+GC alloc par minute (Mo),5.18,4.95,Mo/min
+Collectes GC par minute,28.2,29.6,count/min
