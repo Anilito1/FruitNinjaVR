@@ -37,6 +37,19 @@ Builds/WindowsDev/FruitNinjaVR.exe -batchmode -nographics -bench -benchParts 3 \
    même nature que le pic de 42,3 ms de l'avant (première frame). p95/p99 en baisse
    (0,55/0,70 → 0,44/0,56 ms), CPU moyen 0,39 → 0,37 ms.
 
+## Variante Addressables chargée (constat honnête)
+
+Le dernier contenu Addressables généré avant ces runs était **Quest** (profil actif
+`Quest`, `FX_PCVR` exclu du build : le contenu venait d'être reconstruit pour l'APK de
+la session casque). Le catalogue du build Windows pointait donc vers les bundles Quest :
+les pools créés sont `FX_FruitJuice_Quest` et `FX_BombExplosion_Quest` (noms dans
+`bench-summary.json`, idem pour le run Play Mode de `../captures-profiler/`).
+Impact limité : les runs sont en `-batchmode -nographics`, rien n'est rendu ; l'écart
+porte sur le chargement et la simulation de particules, pas sur le coût GPU, et la
+comparaison avant/après mesure le pooling. Pour un build Windows de remise ou un run
+avec rendu : régénérer le contenu PCVR (`Tools > Fruit Ninja > Contenu Addressables
+PCVR`) puis rebuild. Le run `echec-assets/` ci-dessous charge, lui, les replis PCVR.
+
 ## Test d'échec de chargement (`echec-assets/`)
 
 `-benchFailAssets` : les 3 adresses deviennent invalides → 3 échecs journalisés

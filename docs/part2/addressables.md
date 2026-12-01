@@ -42,7 +42,12 @@ Paquet : `com.unity.addressables` **2.10.3** (compatible Unity 6000.0.56f1).
 - **Contenu du build** : ce qui est LIVRÉ dans l'APK / le dossier du jeu. Ici : les bundles
   de la plateforme active (`aa/Quest/…` dans l'APK, `aa/PCVR/…` à côté de l'exe), le catalogue,
   plus les assets référencés directement par les scènes (fruits, bombes, décor, replis FX).
-  L'autre variante n'est PAS dans le build (groupe exclu par `IncludeInBuild`).
+  L'autre variante n'est PAS dans le build (groupe exclu par `IncludeInBuild`) — à
+  condition d'avoir régénéré le contenu pour la plateforme visée : le build embarque
+  le DERNIER contenu généré. Constat : les runs PC « après » (build et Play Mode) ont
+  tourné avec le profil Quest actif (dernier contenu généré pour l'APK) et ont chargé
+  les pools `*_Quest` ; sans impact rendu en `-batchmode -nographics`
+  (cf. `mesures-apres/protocole.md`).
 - **Contenu chargé en mémoire** : ce qui est RÉSIDENT à l'exécution. Un bundle sur le disque
   ne coûte rien tant qu'il n'est pas chargé ; `LoadAssetAsync` charge le bundle + l'asset,
   et le handle maintient l'ensemble en mémoire. Les clones des pools ne dupliquent pas les
