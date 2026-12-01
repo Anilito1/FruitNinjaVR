@@ -1,80 +1,59 @@
-# Session casque — checklist unique (à faire, casque branché)
+# Session casque du 25/11/2026 — déroulé et constats (relevés J. KIM)
 
-Tout ce qui pouvait être fait sans casque est fait (pooling, Addressables, variantes, mesures PC,
-builds). Cette session regroupe **toutes** les mesures et tous les tests Quest en une fois.
-Durée estimée : **35–45 min** (2 × ~8 min de bench + installations IL2CPP + captures + jeu libre).
+Ce document était la checklist préparée avant la session ; il est mis à jour après coup
+avec ce qui a réellement été fait. Les résultats chiffrés sont dans
+`mesures-avant-quest/` et `mesures-apres-quest/` (protocole.md, bench-summary.json,
+summary.csv, logs VrApi et variantes) ; le protocole de lancement et de récupération
+des fichiers est dans `protocole-casque.md`.
 
-Prérequis : Quest 3 en mode développeur, câble USB, `adb devices` le voit ;
-éditeur Unity 6000.0.56f1 ouvert sur le projet (pour les captures Profiler) ;
-PCVR : Link/Air Link actif pour le test PC VR.
+Conditions : Quest 3 (Android 14, vOS 205), câble USB, casque porté pendant les benchs
+(le capteur de proximité endort l'app dès qu'il est posé, `svc power stayon true` n'y
+change rien). Runs exécutés sous l'identifiant du binôme `com.JunghoonKIM.FruitNinjaVR`
+(renommé ensuite en `com.AnilBraun.FruitNinjaVR` dans le dépôt).
 
-Variables : `P=com.AnilBraun.FruitNinjaVR`, dossier de collecte `docs/part2/mesures-quest/`.
+## 1. Mesures « avant » Quest — fait
 
-## 1. Mesures « avant » Quest (~10 min)
+- 3 runs de bench ; les runs interrompus par la veille du casque sont écartés
+  (parties tronquées), le run 3 (13/25/13 coupes) sert de référence.
+- Pic système de 10 773 ms en pleine partie 2 (frame 2900) : exclu des moyennes et
+  des durées « hors pic » du rapport, documenté dans `mesures-avant-quest/protocole.md`.
+- Extras d'intent `-e bench 1` : fonctionnent (`[Bench] START seed=12345`), pas besoin
+  de bench.flag. Activité : `UnityPlayerGameActivity` (Unity 6), pas UnityPlayerActivity.
 
-```bash
-adb install -r Builds/Bench/avant/FruitNinjaVR_avant_bench.apk
-adb shell am force-stop com.AnilBraun.FruitNinjaVR
-adb logcat -c
-adb shell am start -n com.AnilBraun.FruitNinjaVR/com.unity3d.player.UnityPlayerGameActivity -e bench 1
-adb logcat -s Unity   # vérifier "[Bench] START seed=12345" ; sinon : bench.flag (protocole-casque.md)
-```
+## 2. Mesures « après » Quest — fait, avec un rebuild en cours de session
 
-- Laisser tourner jusqu'au quit automatique (~3–4 min). NE PAS retirer le casque pendant la mesure
-  (le proximity sensor met l'app en pause ; le poser sur le front ou désactiver le capteur).
-- Pendant la partie 2 : Unity Editor > Window > Analysis > Profiler > cible « AndroidPlayer (USB) »
-  → captures d'écran CPU + Memory (module Timeline) → `mesures-quest/avant/profiler-cpu.png`,
-  `profiler-memory.png`.
-- Récupérer :
+- L'APK initial avait un catalogue Quest SANS l'entrée Katana (2 entrées sérialisées
+  au lieu de 3) → `ChainOperation failed`, repli sur le mesh PCVR. Corrigé
+  (`AddressablesSetup` vérifie chaque entrée), contenu Quest + APK reconstruits,
+  catalogue vérifié au casque : `Katana_Quest` appliqué à 2 sabres (132 sommets),
+  `fallback=False handles=3`, variante GameFX Quest.
+- 1 run de référence (casque porté), 75 coupes sur 3 parties. Scénario non identique
+  au run avant ni au PC (physique à 72 fps), comparaison normalisée par coupe et par
+  minute (durées hors pic).
 
-```bash
-mkdir -p docs/part2/mesures-quest/avant
-adb shell "run-as com.AnilBraun.FruitNinjaVR cat files/bench/bench-summary.json" > docs/part2/mesures-quest/avant/bench-summary.json
-adb shell "run-as com.AnilBraun.FruitNinjaVR cat files/bench/frames.csv"         > docs/part2/mesures-quest/avant/frames.csv
-adb shell "run-as com.AnilBraun.FruitNinjaVR cat files/bench/summary.csv"        > docs/part2/mesures-quest/avant/summary.csv
-adb exec-out screencap -p > docs/part2/mesures-quest/avant/ecran.png   # si l'app est encore affichée
-```
+## 3. Jeu libre Quest — fait (logs partiels)
 
-## 2. Mesures « après » Quest (~10 min)
+- 31 coupes réelles au katana (1,1 à 2,6 m/s), 2 parties, touches de bombe 1/3 et 2/3,
+  retour au menu ; les logs s'arrêtent là (casque reposé).
+- Visuel confirmé par le joueur (déclaratif) : jus à la couleur du fruit, explosion
+  complète à la 3e touche, katana Quest, plusieurs parties sans fruit fantôme.
 
-```bash
-adb install -r Builds/Bench/apres/FruitNinjaVR_apres_bench.apk
-adb shell am force-stop com.AnilBraun.FruitNinjaVR
-adb shell am start -n com.AnilBraun.FruitNinjaVR/com.unity3d.player.UnityPlayerGameActivity -e bench 1
-```
+## 4. Test PCVR via Link — fait (déclaratif)
 
-- Mêmes captures Profiler → `mesures-quest/apres/`, mêmes `run-as cat` → `mesures-quest/apres/`.
-- Vérifier dans le JSON : `pools` (réutilisations > 0, créations ≈ stocks initiaux),
-  `score` identique à l'avant (895/partie attendu, même seed).
+- Variante PCVR des effets et katana détaillé confirmés par le joueur via Link.
+- À noter : les runs PC de bench « après » (build et Play Mode, sans casque) ont, eux,
+  chargé la variante Quest (dernier contenu Addressables généré = Quest), sans impact
+  rendu en `-batchmode -nographics` — détail dans `mesures-apres/protocole.md`.
 
-## 3. Test de jeu rapide Quest (~8 min)
+## 5. Captures Profiler — pas pu, documenté
 
-Relancer sans extra bench (supprimer `bench.flag` s'il a été créé) :
+- Connexion Profiler → Quest impossible pendant les runs (éditeur fermé) ;
+  `adb exec-out screencap` produit un fichier vide sur Quest 3 (restriction Meta).
+- Les figures du rapport sont des graphiques tracés depuis les mesures
+  ProfilerRecorder (`captures-profiler/`), pas des captures d'écran du Profiler.
 
-```bash
-adb shell am start -n com.AnilBraun.FruitNinjaVR/com.unity3d.player.UnityPlayerGameActivity
-```
+## 6. Clôture — fait
 
-Checklist visuelle (2–3 parties, difficulté Normal puis Hard) :
-- [ ] Jus de fruit à chaque coupe, couleur du fruit, variante **Quest** (log `[GameFX] variante utilisée : Quest`)
-- [ ] Explosion de bombe : touches 1–2 (petite), 3e (shake + flash + explosion complète)
-- [ ] Katana : variante **Quest** chargée (log `[AssetLoader]`), aspect correct, découpe fonctionnelle
-- [ ] Morceaux de fruits : découpe nette, cap coloré, chute et disparition normales
-- [ ] 3 parties d'affilée + retours menu : pas de fruit fantôme, score/vies remis à zéro, pas de ralentissement
-- [ ] capture d'écran en jeu : `adb exec-out screencap -p > mesures-quest/apres/jeu.png`
-
-## 4. Test PCVR via Link (~7 min)
-
-```bash
-Builds/Bench/apres/Windows/FruitNinjaVR.exe   # ou Builds/Windows/FruitNinjaVR.exe (release)
-```
-
-- [ ] Variante **PCVR** des FX (jus + explosion plus riches), log `[GameFX] variante utilisée : PCVR`
-- [ ] Katana variante **PCVR** (mesh détaillé)
-- [ ] 2 parties + retour menu : mêmes vérifications d'état résiduel qu'au Quest
-
-## 5. Clôture
-
-- Compléter les tableaux Quest du rapport (`docs/part2/rapport/`) avec les summary.csv récupérés.
-- Remplacer les encadrés « session casque à faire » par les résultats et captures.
-- Commit `mesures(part2): mesures Quest avant/après + tests casque`.
+- Tableaux Quest du rapport remplis depuis les CSV récupérés, chiffres recalculés
+  depuis `frames.csv` (pic système exclu des deux côtés, taux par minute sur durée
+  hors pic). Les `frames.csv` (34–100 Mo) ne sont pas versionnés (voir README.md).

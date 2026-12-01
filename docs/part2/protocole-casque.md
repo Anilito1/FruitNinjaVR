@@ -1,4 +1,8 @@
-# Protocole de mesure Quest (session casque unique)
+# Protocole de mesure Quest (session casque du 25/11, exécutée)
+
+Protocole suivi pendant la session (relevés J. KIM). Résultats et constats :
+`mesures-avant-quest/` et `mesures-apres-quest/` (protocole.md, bench-summary.json,
+logs) ; déroulé et écarts rencontrés : `session-casque.md`.
 
 Les deux APK de référence sont construits depuis la même branche `part2`, avec le **même scénario
 bench** (graine 12345, difficulté Normal, 3 parties de ≤ 90 s, coupes simulées toutes les 0,35 s de
@@ -12,7 +16,8 @@ temps de jeu, bombe touchée ×3 après 15 s, 2 retours menu + relances — `Ass
 Les deux APK sont des builds **Development + Autoconnect Profiler + Deep Profiling** :
 - même identifiant d'application `com.AnilBraun.FruitNinjaVR` → `adb install -r` remplace l'un par l'autre ;
 - l'instrumentation (`ProfilerRecorder`) écrit les mesures **dans le build**, sans fichier `.raw` ;
-- le Profiler de l'éditeur peut s'y connecter en USB pour les captures d'écran (voir session-casque.md).
+- le Profiler de l'éditeur peut s'y connecter en USB pour les captures d'écran (pas pu
+  pendant la session : éditeur fermé ; `adb screencap` bloqué sur Quest 3 — voir session-casque.md).
 
 Seule différence de code entre l'APK « avant » et le commit `c68d99e` : l'ajout, dans `BenchMode.cs`,
 de la lecture des extras d'intent Android et du chemin de sortie Quest (ci-dessous). Aucun changement
