@@ -1,0 +1,33 @@
+indicateur,avant,apres,unite
+frames,4275,5541,count
+CPU moyen (ms),13.9519,13.9142,ms
+CPU p95 (ms),14.5741,14.3831,ms
+CPU p99 (ms),15.0606,14.8253,ms
+CPU max (ms),213.2283,303.2217,ms
+Allocations GC totales (Mo),5.15,6.36,Mo
+Alloc GC moyenne (ko/frame),1.23,1.17,ko
+Alloc GC max (ko/frame),591.25,456.78,ko
+Collectes GC,28,38,count
+Mémoire utilisée début (Mo),816.042,818.173,Mo
+Mémoire utilisée fin (Mo),844.997,893.758,Mo
+Mémoire réservée début (Mo),934.952,936.909,Mo
+Mémoire réservée fin (Mo),958.175,1012.972,Mo
+Fruits créés (scène),57,82,count
+Fruits détruits (scène),57,81,count
+Bombes créés (scène),10,10,count
+Bombes détruits (scène),10,10,count
+FX créés (scène),57,81,count
+FX détruits (scène),55,79,count
+Morceaux créés (scène),102,150,count
+Morceaux détruits (scène),102,150,count
+Instantiate réels (pools),0,74,count
+Réutilisations de pools,0,322,count
+Score total,55,895,points
+Fruits coupés total,13,37,count
+Bombes touchées total,3,3,count
+Explosions total,3,3,count
+Coupes totales (scénario non identique),51,75,count
+Durée totale (s),70.7,77.4,s
+GC alloc par coupe (ko),103.4,86.8,ko
+GC alloc par minute (Mo),4.37,4.93,Mo/min
+Collectes GC par minute,23.8,29.4,count/min
