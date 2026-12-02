@@ -185,7 +185,7 @@ public class BenchMode : MonoBehaviour
 #if UNITY_ANDROID && !UNITY_EDITOR
         // Sur Android, les extras "am start -e unity ..." n'arrivent PAS dans
         // Environment.GetCommandLineArgs() : on passe par les intents de UnityPlayerActivity.
-        //   adb shell am start -n com.JunghoonKIM.FruitNinjaVR/com.unity3d.player.UnityPlayerActivity -e bench 1
+        //   adb shell am start -n com.AnilBraun.FruitNinjaVR/com.unity3d.player.UnityPlayerGameActivity -e bench 1
         // (ou fichier déclencheur <persistentDataPath>/bench.flag, lu ci-dessous).
         args = ReadAndroidIntentArgs();
 #endif
@@ -204,7 +204,7 @@ public class BenchMode : MonoBehaviour
         if (!enabled && Environment.GetEnvironmentVariable("FN_BENCH") == "1") enabled = true;
 #if UNITY_ANDROID && !UNITY_EDITOR
         // Fichier déclencheur (méthode de secours si les extras d'intent ne passent pas) :
-        //   adb shell "run-as com.JunghoonKIM.FruitNinjaVR sh -c 'echo 1 > files/bench.flag'"
+        //   adb shell "run-as com.AnilBraun.FruitNinjaVR sh -c 'echo 1 > files/bench.flag'"
         if (!enabled && File.Exists(Path.Combine(Application.persistentDataPath, "bench.flag"))) enabled = true;
 #endif
         if (partDuration <= 0f) partDuration = 90f;
@@ -743,7 +743,7 @@ public class BenchMode : MonoBehaviour
         string stamp = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
 #if UNITY_ANDROID && !UNITY_EDITOR
         // Sur le casque : stockage privé de l'app (pas de permission requise), récupérable
-        // en Development avec : adb shell "run-as com.JunghoonKIM.FruitNinjaVR cat files/bench/bench-summary.json"
+        // en Development avec : adb shell "run-as com.AnilBraun.FruitNinjaVR cat files/bench/bench-summary.json"
         return Path.Combine(Application.persistentDataPath, "bench", "bench-summary.json");
 #else
         return Path.Combine(Application.dataPath, "..", "docs", "part2", $"bench-{stamp}.json");

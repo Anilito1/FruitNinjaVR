@@ -40,7 +40,7 @@ namespace FruitNinjaTools
         // APK Quest Development + Autoconnect Profiler pour les mesures « avant »/« après » au casque.
         //   Unity.exe -batchmode -quit -buildTarget Android -projectPath . -executeMethod FruitNinjaTools.BenchTools.BuildQuestDevBench -logFile <log>
         // Sortie : Builds/QuestDev/FruitNinjaVR_QuestDev.apk (archivé ensuite dans Builds/Bench/avant|apres/).
-        // Lancement bench : adb shell am start -n com.JunghoonKIM.FruitNinjaVR/com.unity3d.player.UnityPlayerActivity -e bench 1
+        // Lancement bench : adb shell am start -n com.AnilBraun.FruitNinjaVR/com.unity3d.player.UnityPlayerGameActivity -e bench 1
         public static void BuildQuestDevBench()
         {
             const string apk = "Builds/QuestDev/FruitNinjaVR_QuestDev.apk";

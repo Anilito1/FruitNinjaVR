@@ -56,9 +56,9 @@ namespace FruitNinjaTools
 
             // 3. Player Settings Android
             var named = NamedBuildTarget.Android;
-            PlayerSettings.companyName = "JunghoonKIM";
+            PlayerSettings.companyName = "AnilBraun";
             PlayerSettings.productName = "FruitNinjaVR";
-            PlayerSettings.SetApplicationIdentifier(named, "com.JunghoonKIM.FruitNinjaVR");
+            PlayerSettings.SetApplicationIdentifier(named, "com.AnilBraun.FruitNinjaVR");
             PlayerSettings.SetScriptingBackend(named, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
