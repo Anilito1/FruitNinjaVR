@@ -11955,7 +11955,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0647ea4c50c7aed9ea19627cef2144d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  clip: {fileID: 0}
+  clip: {fileID: 11400000, guid: effc2dc8c901d66c8ac15365b4dde541, type: 2}
   playerHead: {fileID: 330585546}
   playerLeft: {fileID: 99793461}
   playerRight: {fileID: 1463196307}
