@@ -1,0 +1,3652 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec9bef8878fc00dda9fc506332898d86, type: 3}
+  m_Name: Geste
+  m_EditorClassIdentifier: 
+  eyeHeight: 1.63
+  frames:
+  - time: 0
+    head:
+      position: {x: 0, y: 1.63, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14104538, y: 1.5384722, z: 0.4300003}
+      rotation: {x: 0.035845812, y: -0.1832437, z: 0.3910086, w: 0.9012487}
+    right:
+      position: {x: 0.14104538, y: 1.1615279, z: 0.4300003}
+      rotation: {x: -0.035845812, y: 0.1832437, z: 0.3910086, w: 0.9012487}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.008105655
+    head:
+      position: {x: 0, y: 1.63, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14117604, y: 1.5382812, z: 0.4300003}
+      rotation: {x: 0.036289454, y: -0.18090966, z: 0.38653427, w: 0.90362936}
+    right:
+      position: {x: 0.14117604, y: 1.1617188, z: 0.4300003}
+      rotation: {x: -0.036289454, y: 0.18090966, z: 0.38653427, w: 0.90362936}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.013791468
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.16026634, y: 1.51038, z: 0.4300003}
+      rotation: {x: 0.036289454, y: -0.18090966, z: 0.38653427, w: 0.90362936}
+    right:
+      position: {x: 0.16026634, y: 1.18962, z: 0.4300003}
+      rotation: {x: -0.036289454, y: 0.18090966, z: 0.38653427, w: 0.90362936}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.27590463
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.20516181, y: 1.4447634, z: 0.4300003}
+      rotation: {x: 0.036289454, y: -0.18090966, z: 0.38653427, w: 0.90362936}
+    right:
+      position: {x: 0.20516181, y: 1.2552365, z: 0.4300003}
+      rotation: {x: -0.036289454, y: 0.18090966, z: 0.38653427, w: 0.90362936}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.53210986
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.24974367, y: 1.3796055, z: 0.4300003}
+      rotation: {x: 0.02266568, y: -0.04279702, z: 0.1015997, w: 0.9936459}
+    right:
+      position: {x: 0.24974367, y: 1.3203946, z: 0.4300003}
+      rotation: {x: -0.02266568, y: 0.04279702, z: 0.1015997, w: 0.9936459}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.5415292
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.29432553, y: 1.3144474, z: 0.4300003}
+      rotation: {x: -0.104458004, y: 0.08771952, z: -0.27058268, w: 0.9529842}
+    right:
+      position: {x: 0.29432553, y: 1.3855528, z: 0.4300003}
+      rotation: {x: 0.104458004, y: -0.08771952, z: -0.27058268, w: 0.9529842}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.54812497
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.33890742, y: 1.2492893, z: 0.4300003}
+      rotation: {x: -0.104458004, y: 0.08771952, z: -0.27058268, w: 0.9529842}
+    right:
+      position: {x: 0.33890742, y: 1.4507109, z: 0.4300003}
+      rotation: {x: 0.104458004, y: -0.08771952, z: -0.27058268, w: 0.9529842}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.5536075
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36447737, y: 1.2119178, z: 0.4300003}
+      rotation: {x: -0.104458004, y: 0.08771952, z: -0.27058268, w: 0.9529842}
+    right:
+      position: {x: 0.36447737, y: 1.4880823, z: 0.4300003}
+      rotation: {x: 0.104458004, y: -0.08771952, z: -0.27058268, w: 0.9529842}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.55979466
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36447737, y: 1.2119178, z: 0.4300003}
+      rotation: {x: -0.104458004, y: 0.08771952, z: -0.27058268, w: 0.9529842}
+    right:
+      position: {x: 0.36447737, y: 1.4880823, z: 0.4300003}
+      rotation: {x: 0.104458004, y: -0.08771952, z: -0.27058268, w: 0.9529842}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.5648091
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36447737, y: 1.2119178, z: 0.4300003}
+      rotation: {x: -0.104458004, y: 0.08771952, z: -0.27058268, w: 0.9529842}
+    right:
+      position: {x: 0.36447737, y: 1.4880823, z: 0.4300003}
+      rotation: {x: 0.104458004, y: -0.08771952, z: -0.27058268, w: 0.9529842}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.5698189
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36447737, y: 1.2119178, z: 0.4300003}
+      rotation: {x: -0.104458004, y: 0.08771952, z: -0.27058268, w: 0.9529842}
+    right:
+      position: {x: 0.36447737, y: 1.4880823, z: 0.4300003}
+      rotation: {x: 0.104458004, y: -0.08771952, z: -0.27058268, w: 0.9529842}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.5751283
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36447737, y: 1.2119178, z: 0.4300003}
+      rotation: {x: -0.104458004, y: 0.08771952, z: -0.27058268, w: 0.9529842}
+    right:
+      position: {x: 0.36447737, y: 1.4880823, z: 0.4300003}
+      rotation: {x: 0.104458004, y: -0.08771952, z: -0.27058268, w: 0.9529842}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.5818792
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36804676, y: 1.2067009, z: 0.4300003}
+      rotation: {x: -0.104458004, y: 0.08771952, z: -0.27058268, w: 0.9529842}
+    right:
+      position: {x: 0.36804676, y: 1.4932991, z: 0.4300003}
+      rotation: {x: 0.104458004, y: -0.08771952, z: -0.27058268, w: 0.9529842}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.5869363
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3719264, y: 1.2010306, z: 0.4300003}
+      rotation: {x: -0.104458004, y: 0.08771952, z: -0.27058268, w: 0.9529842}
+    right:
+      position: {x: 0.3719264, y: 1.4989693, z: 0.4300003}
+      rotation: {x: 0.104458004, y: -0.08771952, z: -0.27058268, w: 0.9529842}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.59271413
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.37580603, y: 1.1953604, z: 0.4300003}
+      rotation: {x: -0.12927258, y: 0.09727207, z: -0.31689325, w: 0.9345616}
+    right:
+      position: {x: 0.37580603, y: 1.5046396, z: 0.4300003}
+      rotation: {x: 0.12927258, y: -0.09727207, z: -0.31689325, w: 0.9345616}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.7740537
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3796857, y: 1.1896902, z: 0.4300003}
+      rotation: {x: -0.13148412, y: 0.097983606, z: -0.32082668, w: 0.93283516}
+    right:
+      position: {x: 0.3796857, y: 1.5103099, z: 0.4300003}
+      rotation: {x: 0.13148412, y: -0.097983606, z: -0.32082668, w: 0.93283516}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.80726206
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38356537, y: 1.1840199, z: 0.4300003}
+      rotation: {x: -0.13148412, y: 0.097983606, z: -0.32082668, w: 0.93283516}
+    right:
+      position: {x: 0.38356537, y: 1.5159802, z: 0.4300003}
+      rotation: {x: 0.13148412, y: -0.097983606, z: -0.32082668, w: 0.93283516}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.8137378
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38458428, y: 1.1825306, z: 0.4300003}
+      rotation: {x: -0.13148412, y: 0.097983606, z: -0.32082668, w: 0.93283516}
+    right:
+      position: {x: 0.38458428, y: 1.5174693, z: 0.4300003}
+      rotation: {x: 0.13148412, y: -0.097983606, z: -0.32082668, w: 0.93283516}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.8187798
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38529295, y: 1.181495, z: 0.4300003}
+      rotation: {x: -0.13148412, y: 0.097983606, z: -0.32082668, w: 0.93283516}
+    right:
+      position: {x: 0.38529295, y: 1.518505, z: 0.4300003}
+      rotation: {x: 0.13148412, y: -0.097983606, z: -0.32082668, w: 0.93283516}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.82409745
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38600165, y: 1.1804593, z: 0.4300003}
+      rotation: {x: -0.13656557, y: 0.099536434, z: -0.32975426, w: 0.9288189}
+    right:
+      position: {x: 0.38600165, y: 1.5195408, z: 0.4300003}
+      rotation: {x: 0.13656557, y: -0.099536434, z: -0.32975426, w: 0.9288189}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.8293546
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38671026, y: 1.1794235, z: 0.4300003}
+      rotation: {x: -0.13656557, y: 0.099536434, z: -0.32975426, w: 0.9288189}
+    right:
+      position: {x: 0.38671026, y: 1.5205765, z: 0.4300003}
+      rotation: {x: 0.13656557, y: -0.099536434, z: -0.32975426, w: 0.9288189}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.8343029
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38741893, y: 1.1783878, z: 0.4300003}
+      rotation: {x: -0.13656557, y: 0.099536434, z: -0.32975426, w: 0.9288189}
+    right:
+      position: {x: 0.38741893, y: 1.5216123, z: 0.4300003}
+      rotation: {x: 0.13656557, y: -0.099536434, z: -0.32975426, w: 0.9288189}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.8397279
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38741893, y: 1.1783878, z: 0.4300003}
+      rotation: {x: -0.13656557, y: 0.099536434, z: -0.32975426, w: 0.9288189}
+    right:
+      position: {x: 0.38741893, y: 1.5216123, z: 0.4300003}
+      rotation: {x: 0.13656557, y: -0.099536434, z: -0.32975426, w: 0.9288189}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.8448814
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38741893, y: 1.1783878, z: 0.4300003}
+      rotation: {x: -0.13656557, y: 0.099536434, z: -0.32975426, w: 0.9288189}
+    right:
+      position: {x: 0.38741893, y: 1.5216123, z: 0.4300003}
+      rotation: {x: 0.13656557, y: -0.099536434, z: -0.32975426, w: 0.9288189}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.8499207
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38741893, y: 1.1783878, z: 0.4300003}
+      rotation: {x: -0.13656557, y: 0.099536434, z: -0.32975426, w: 0.9288189}
+    right:
+      position: {x: 0.38741893, y: 1.5216123, z: 0.4300003}
+      rotation: {x: 0.13656557, y: -0.099536434, z: -0.32975426, w: 0.9288189}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.8548424
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38741893, y: 1.1783878, z: 0.4300003}
+      rotation: {x: -0.13656557, y: 0.099536434, z: -0.32975426, w: 0.9288189}
+    right:
+      position: {x: 0.38741893, y: 1.5216123, z: 0.4300003}
+      rotation: {x: 0.13656557, y: -0.099536434, z: -0.32975426, w: 0.9288189}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.8619563
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38741893, y: 1.1783878, z: 0.4300003}
+      rotation: {x: -0.13656557, y: 0.099536434, z: -0.32975426, w: 0.9288189}
+    right:
+      position: {x: 0.38741893, y: 1.5216123, z: 0.4300003}
+      rotation: {x: 0.13656557, y: -0.099536434, z: -0.32975426, w: 0.9288189}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.86720735
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38436088, y: 1.1828572, z: 0.4300003}
+      rotation: {x: -0.13656557, y: 0.099536434, z: -0.32975426, w: 0.9288189}
+    right:
+      position: {x: 0.38436088, y: 1.5171429, z: 0.4300003}
+      rotation: {x: 0.13656557, y: -0.099536434, z: -0.32975426, w: 0.9288189}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.87214804
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38130283, y: 1.1873267, z: 0.4300003}
+      rotation: {x: -0.13656557, y: 0.099536434, z: -0.32975426, w: 0.9288189}
+    right:
+      position: {x: 0.38130283, y: 1.5126735, z: 0.4300003}
+      rotation: {x: 0.13656557, y: -0.099536434, z: -0.32975426, w: 0.9288189}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.8773529
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.37824482, y: 1.1917961, z: 0.4300003}
+      rotation: {x: -0.11494868, y: 0.09212, z: -0.2906706, w: 0.945416}
+    right:
+      position: {x: 0.37824482, y: 1.508204, z: 0.4300003}
+      rotation: {x: 0.11494868, y: -0.09212, z: -0.2906706, w: 0.945416}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.88230574
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.37518677, y: 1.1962655, z: 0.4300003}
+      rotation: {x: -0.11494868, y: 0.09212, z: -0.2906706, w: 0.945416}
+    right:
+      position: {x: 0.37518677, y: 1.5037346, z: 0.4300003}
+      rotation: {x: 0.11494868, y: -0.09212, z: -0.2906706, w: 0.945416}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.8872593
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.37212875, y: 1.2007349, z: 0.4300003}
+      rotation: {x: -0.11494868, y: 0.09212, z: -0.2906706, w: 0.945416}
+    right:
+      position: {x: 0.37212875, y: 1.4992651, z: 0.4300003}
+      rotation: {x: 0.11494868, y: -0.09212, z: -0.2906706, w: 0.945416}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.892556
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.37212875, y: 1.2007349, z: 0.4300003}
+      rotation: {x: -0.11494868, y: 0.09212, z: -0.2906706, w: 0.945416}
+    right:
+      position: {x: 0.37212875, y: 1.4992651, z: 0.4300003}
+      rotation: {x: 0.11494868, y: -0.09212, z: -0.2906706, w: 0.945416}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.90155023
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.37212875, y: 1.2007349, z: 0.4300003}
+      rotation: {x: -0.11494868, y: 0.09212, z: -0.2906706, w: 0.945416}
+    right:
+      position: {x: 0.37212875, y: 1.4992651, z: 0.4300003}
+      rotation: {x: 0.11494868, y: -0.09212, z: -0.2906706, w: 0.945416}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.908146
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.37212875, y: 1.2007349, z: 0.4300003}
+      rotation: {x: -0.11494868, y: 0.09212, z: -0.2906706, w: 0.945416}
+    right:
+      position: {x: 0.37212875, y: 1.4992651, z: 0.4300003}
+      rotation: {x: 0.11494868, y: -0.09212, z: -0.2906706, w: 0.945416}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.91481596
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.37212875, y: 1.2007349, z: 0.4300003}
+      rotation: {x: -0.11494868, y: 0.09212, z: -0.2906706, w: 0.945416}
+    right:
+      position: {x: 0.37212875, y: 1.4992651, z: 0.4300003}
+      rotation: {x: 0.11494868, y: -0.09212, z: -0.2906706, w: 0.945416}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.9195413
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36816606, y: 1.2065265, z: 0.4300003}
+      rotation: {x: -0.11494868, y: 0.09212, z: -0.2906706, w: 0.945416}
+    right:
+      position: {x: 0.36816606, y: 1.4934734, z: 0.4300003}
+      rotation: {x: 0.11494868, y: -0.09212, z: -0.2906706, w: 0.945416}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.9241914
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36420336, y: 1.2123182, z: 0.4300003}
+      rotation: {x: -0.11494868, y: 0.09212, z: -0.2906706, w: 0.945416}
+    right:
+      position: {x: 0.36420336, y: 1.4876817, z: 0.4300003}
+      rotation: {x: 0.11494868, y: -0.09212, z: -0.2906706, w: 0.945416}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.92917585
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36024064, y: 1.2181097, z: 0.4300003}
+      rotation: {x: -0.08828768, y: 0.079806656, z: -0.23796883, w: 0.96395385}
+    right:
+      position: {x: 0.36024064, y: 1.4818901, z: 0.4300003}
+      rotation: {x: 0.08828768, y: -0.079806656, z: -0.23796883, w: 0.96395385}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.936709
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.35627794, y: 1.2239014, z: 0.4300003}
+      rotation: {x: -0.08828768, y: 0.079806656, z: -0.23796883, w: 0.96395385}
+    right:
+      position: {x: 0.35627794, y: 1.4760985, z: 0.4300003}
+      rotation: {x: 0.08828768, y: -0.079806656, z: -0.23796883, w: 0.96395385}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.9417321
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.35231525, y: 1.229693, z: 0.4300003}
+      rotation: {x: -0.08828768, y: 0.079806656, z: -0.23796883, w: 0.96395385}
+    right:
+      position: {x: 0.35231525, y: 1.4703069, z: 0.4300003}
+      rotation: {x: 0.08828768, y: -0.079806656, z: -0.23796883, w: 0.96395385}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.9470773
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.35231525, y: 1.229693, z: 0.4300003}
+      rotation: {x: -0.08828768, y: 0.079806656, z: -0.23796883, w: 0.96395385}
+    right:
+      position: {x: 0.35231525, y: 1.4703069, z: 0.4300003}
+      rotation: {x: 0.08828768, y: -0.079806656, z: -0.23796883, w: 0.96395385}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.9526329
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.35231525, y: 1.229693, z: 0.4300003}
+      rotation: {x: -0.08828768, y: 0.079806656, z: -0.23796883, w: 0.96395385}
+    right:
+      position: {x: 0.35231525, y: 1.4703069, z: 0.4300003}
+      rotation: {x: 0.08828768, y: -0.079806656, z: -0.23796883, w: 0.96395385}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.96162283
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.35231525, y: 1.229693, z: 0.4300003}
+      rotation: {x: -0.08828768, y: 0.079806656, z: -0.23796883, w: 0.96395385}
+    right:
+      position: {x: 0.35231525, y: 1.4703069, z: 0.4300003}
+      rotation: {x: 0.08828768, y: -0.079806656, z: -0.23796883, w: 0.96395385}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.9672209
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.34777325, y: 1.2363313, z: 0.4300003}
+      rotation: {x: -0.08828768, y: 0.079806656, z: -0.23796883, w: 0.96395385}
+    right:
+      position: {x: 0.34777325, y: 1.4636686, z: 0.4300003}
+      rotation: {x: 0.08828768, y: -0.079806656, z: -0.23796883, w: 0.96395385}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 0.97417337
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.33744135, y: 1.2514318, z: 0.4300003}
+      rotation: {x: -0.08828768, y: 0.079806656, z: -0.23796883, w: 0.96395385}
+    right:
+      position: {x: 0.33744135, y: 1.4485681, z: 0.4300003}
+      rotation: {x: 0.08828768, y: -0.079806656, z: -0.23796883, w: 0.96395385}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.0310524
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3271094, y: 1.2665323, z: 0.4300003}
+      rotation: {x: -0.059969183, y: 0.062141303, z: -0.17501402, w: 0.9807713}
+    right:
+      position: {x: 0.3271094, y: 1.4334676, z: 0.4300003}
+      rotation: {x: 0.059969183, y: -0.062141303, z: -0.17501402, w: 0.9807713}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.0369011
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.31677753, y: 1.2816328, z: 0.4300003}
+      rotation: {x: -0.02799251, y: 0.034581278, z: -0.09146904, w: 0.9948136}
+    right:
+      position: {x: 0.31677753, y: 1.4183671, z: 0.4300003}
+      rotation: {x: 0.02799251, y: -0.034581278, z: -0.09146904, w: 0.9948136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.0423429
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3064456, y: 1.2967335, z: 0.4300003}
+      rotation: {x: -0.02799251, y: 0.034581278, z: -0.09146904, w: 0.9948136}
+    right:
+      position: {x: 0.3064456, y: 1.4032667, z: 0.4300003}
+      rotation: {x: 0.02799251, y: -0.034581278, z: -0.09146904, w: 0.9948136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.0478475
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30065566, y: 1.3051956, z: 0.4300003}
+      rotation: {x: -0.02799251, y: 0.034581278, z: -0.09146904, w: 0.9948136}
+    right:
+      position: {x: 0.30065566, y: 1.3948044, z: 0.4300003}
+      rotation: {x: 0.02799251, y: -0.034581278, z: -0.09146904, w: 0.9948136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.0525073
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30065566, y: 1.3051956, z: 0.4300003}
+      rotation: {x: -0.02799251, y: 0.034581278, z: -0.09146904, w: 0.9948136}
+    right:
+      position: {x: 0.30065566, y: 1.3948044, z: 0.4300003}
+      rotation: {x: 0.02799251, y: -0.034581278, z: -0.09146904, w: 0.9948136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.0612937
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30065566, y: 1.3051956, z: 0.4300003}
+      rotation: {x: -0.02799251, y: 0.034581278, z: -0.09146904, w: 0.9948136}
+    right:
+      position: {x: 0.30065566, y: 1.3948044, z: 0.4300003}
+      rotation: {x: 0.02799251, y: -0.034581278, z: -0.09146904, w: 0.9948136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.0666225
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30065566, y: 1.3051956, z: 0.4300003}
+      rotation: {x: -0.02799251, y: 0.034581278, z: -0.09146904, w: 0.9948136}
+    right:
+      position: {x: 0.30065566, y: 1.3948044, z: 0.4300003}
+      rotation: {x: 0.02799251, y: -0.034581278, z: -0.09146904, w: 0.9948136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.0720773
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30065566, y: 1.3051956, z: 0.4300003}
+      rotation: {x: -0.02799251, y: 0.034581278, z: -0.09146904, w: 0.9948136}
+    right:
+      position: {x: 0.30065566, y: 1.3948044, z: 0.4300003}
+      rotation: {x: 0.02799251, y: -0.034581278, z: -0.09146904, w: 0.9948136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.0775496
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.29500997, y: 1.313447, z: 0.4300003}
+      rotation: {x: -0.02799251, y: 0.034581278, z: -0.09146904, w: 0.9948136}
+    right:
+      position: {x: 0.29500997, y: 1.386553, z: 0.4300003}
+      rotation: {x: 0.02799251, y: -0.034581278, z: -0.09146904, w: 0.9948136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.0834258
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.28936428, y: 1.3216984, z: 0.4300003}
+      rotation: {x: -0.02799251, y: 0.034581278, z: -0.09146904, w: 0.9948136}
+    right:
+      position: {x: 0.28936428, y: 1.3783014, z: 0.4300003}
+      rotation: {x: 0.02799251, y: -0.034581278, z: -0.09146904, w: 0.9948136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.0890732
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.2837186, y: 1.3299499, z: 0.4300003}
+      rotation: {x: -0.0019766013, y: 0.0029183186, z: -0.00732601, w: 0.999967}
+    right:
+      position: {x: 0.2837186, y: 1.3700501, z: 0.4300003}
+      rotation: {x: 0.0019766013, y: -0.0029183186, z: -0.00732601, w: 0.999967}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.094385
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.2780729, y: 1.3382013, z: 0.4300003}
+      rotation: {x: -0.0019766013, y: 0.0029183186, z: -0.00732601, w: 0.999967}
+    right:
+      position: {x: 0.2780729, y: 1.3617986, z: 0.4300003}
+      rotation: {x: 0.0019766013, y: -0.0029183186, z: -0.00732601, w: 0.999967}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1018409
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.27242717, y: 1.3464526, z: 0.4300003}
+      rotation: {x: -0.0019766013, y: 0.0029183186, z: -0.00732601, w: 0.999967}
+    right:
+      position: {x: 0.27242717, y: 1.3535473, z: 0.4300003}
+      rotation: {x: 0.0019766013, y: -0.0029183186, z: -0.00732601, w: 0.999967}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1070569
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.27242717, y: 1.3464526, z: 0.4300003}
+      rotation: {x: -0.0019766013, y: 0.0029183186, z: -0.00732601, w: 0.999967}
+    right:
+      position: {x: 0.27242717, y: 1.3535473, z: 0.4300003}
+      rotation: {x: 0.0019766013, y: -0.0029183186, z: -0.00732601, w: 0.999967}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1126859
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.27242717, y: 1.3464526, z: 0.4300003}
+      rotation: {x: -0.0019766013, y: 0.0029183186, z: -0.00732601, w: 0.999967}
+    right:
+      position: {x: 0.27242717, y: 1.3535473, z: 0.4300003}
+      rotation: {x: 0.0019766013, y: -0.0029183186, z: -0.00732601, w: 0.999967}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1177787
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.27242717, y: 1.3464526, z: 0.4300003}
+      rotation: {x: -0.0019766013, y: 0.0029183186, z: -0.00732601, w: 0.999967}
+    right:
+      position: {x: 0.27242717, y: 1.3535473, z: 0.4300003}
+      rotation: {x: 0.0019766013, y: -0.0029183186, z: -0.00732601, w: 0.999967}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.122841
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.27242717, y: 1.3464526, z: 0.4300003}
+      rotation: {x: -0.0019766013, y: 0.0029183186, z: -0.00732601, w: 0.999967}
+    right:
+      position: {x: 0.27242717, y: 1.3535473, z: 0.4300003}
+      rotation: {x: 0.0019766013, y: -0.0029183186, z: -0.00732601, w: 0.999967}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1286429
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.26691422, y: 1.3545101, z: 0.4300003}
+      rotation: {x: -0.0019766013, y: 0.0029183186, z: -0.00732601, w: 0.999967}
+    right:
+      position: {x: 0.26691422, y: 1.34549, z: 0.4300003}
+      rotation: {x: 0.0019766013, y: -0.0029183186, z: -0.00732601, w: 0.999967}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1343397
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.26140127, y: 1.3625674, z: 0.4300003}
+      rotation: {x: -0.0019766013, y: 0.0029183186, z: -0.00732601, w: 0.999967}
+    right:
+      position: {x: 0.26140127, y: 1.3374326, z: 0.4300003}
+      rotation: {x: 0.0019766013, y: -0.0029183186, z: -0.00732601, w: 0.999967}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1417935
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.2558883, y: 1.3706248, z: 0.4300003}
+      rotation: {x: 0.017876832, y: -0.031810842, z: 0.0764244, w: 0.99640745}
+    right:
+      position: {x: 0.2558883, y: 1.3293753, z: 0.4300003}
+      rotation: {x: -0.017876832, y: 0.031810842, z: 0.0764244, w: 0.99640745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.147755
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.25037536, y: 1.3786823, z: 0.4300003}
+      rotation: {x: 0.017876832, y: -0.031810842, z: 0.0764244, w: 0.99640745}
+    right:
+      position: {x: 0.25037536, y: 1.3213179, z: 0.4300003}
+      rotation: {x: -0.017876832, y: 0.031810842, z: 0.0764244, w: 0.99640745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1527655
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.24486239, y: 1.3867396, z: 0.4300003}
+      rotation: {x: 0.017876832, y: -0.031810842, z: 0.0764244, w: 0.99640745}
+    right:
+      position: {x: 0.24486239, y: 1.3132604, z: 0.4300003}
+      rotation: {x: -0.017876832, y: 0.031810842, z: 0.0764244, w: 0.99640745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1577196
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.24486239, y: 1.3867396, z: 0.4300003}
+      rotation: {x: 0.017876832, y: -0.031810842, z: 0.0764244, w: 0.99640745}
+    right:
+      position: {x: 0.24486239, y: 1.3132604, z: 0.4300003}
+      rotation: {x: -0.017876832, y: 0.031810842, z: 0.0764244, w: 0.99640745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1626906
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.24486239, y: 1.3867396, z: 0.4300003}
+      rotation: {x: 0.017876832, y: -0.031810842, z: 0.0764244, w: 0.99640745}
+    right:
+      position: {x: 0.24486239, y: 1.3132604, z: 0.4300003}
+      rotation: {x: -0.017876832, y: 0.031810842, z: 0.0764244, w: 0.99640745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1696247
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.24486239, y: 1.3867396, z: 0.4300003}
+      rotation: {x: 0.017876832, y: -0.031810842, z: 0.0764244, w: 0.99640745}
+    right:
+      position: {x: 0.24486239, y: 1.3132604, z: 0.4300003}
+      rotation: {x: -0.017876832, y: 0.031810842, z: 0.0764244, w: 0.99640745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1754028
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.24486239, y: 1.3867396, z: 0.4300003}
+      rotation: {x: 0.017876832, y: -0.031810842, z: 0.0764244, w: 0.99640745}
+    right:
+      position: {x: 0.24486239, y: 1.3132604, z: 0.4300003}
+      rotation: {x: -0.017876832, y: 0.031810842, z: 0.0764244, w: 0.99640745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1801864
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.23960033, y: 1.3944304, z: 0.4300003}
+      rotation: {x: 0.017876832, y: -0.031810842, z: 0.0764244, w: 0.99640745}
+    right:
+      position: {x: 0.23960033, y: 1.3055696, z: 0.4300003}
+      rotation: {x: -0.017876832, y: 0.031810842, z: 0.0764244, w: 0.99640745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1850204
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.23433824, y: 1.4021211, z: 0.4300003}
+      rotation: {x: 0.017876832, y: -0.031810842, z: 0.0764244, w: 0.99640745}
+    right:
+      position: {x: 0.23433824, y: 1.297879, z: 0.4300003}
+      rotation: {x: -0.017876832, y: 0.031810842, z: 0.0764244, w: 0.99640745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1901768
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.22907618, y: 1.4098117, z: 0.4300003}
+      rotation: {x: 0.0312451, y: -0.06772404, z: 0.15689854, w: 0.98479444}
+    right:
+      position: {x: 0.22907618, y: 1.2901882, z: 0.4300003}
+      rotation: {x: -0.0312451, y: 0.06772404, z: 0.15689854, w: 0.98479444}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.1955643
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.22381409, y: 1.4175025, z: 0.4300003}
+      rotation: {x: 0.0312451, y: -0.06772404, z: 0.15689854, w: 0.98479444}
+    right:
+      position: {x: 0.22381409, y: 1.2824974, z: 0.4300003}
+      rotation: {x: -0.0312451, y: 0.06772404, z: 0.15689854, w: 0.98479444}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.2000735
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.21855202, y: 1.4251932, z: 0.4300003}
+      rotation: {x: 0.0312451, y: -0.06772404, z: 0.15689854, w: 0.98479444}
+    right:
+      position: {x: 0.21855202, y: 1.2748067, z: 0.4300003}
+      rotation: {x: -0.0312451, y: 0.06772404, z: 0.15689854, w: 0.98479444}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.2046939
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.21855202, y: 1.4251932, z: 0.4300003}
+      rotation: {x: 0.0312451, y: -0.06772404, z: 0.15689854, w: 0.98479444}
+    right:
+      position: {x: 0.21855202, y: 1.2748067, z: 0.4300003}
+      rotation: {x: -0.0312451, y: 0.06772404, z: 0.15689854, w: 0.98479444}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.2100711
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.21855202, y: 1.4251932, z: 0.4300003}
+      rotation: {x: 0.0312451, y: -0.06772404, z: 0.15689854, w: 0.98479444}
+    right:
+      position: {x: 0.21855202, y: 1.2748067, z: 0.4300003}
+      rotation: {x: -0.0312451, y: 0.06772404, z: 0.15689854, w: 0.98479444}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.2170186
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.21855202, y: 1.4251932, z: 0.4300003}
+      rotation: {x: 0.0312451, y: -0.06772404, z: 0.15689854, w: 0.98479444}
+    right:
+      position: {x: 0.21855202, y: 1.2748067, z: 0.4300003}
+      rotation: {x: -0.0312451, y: 0.06772404, z: 0.15689854, w: 0.98479444}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.2226464
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.21855202, y: 1.4251932, z: 0.4300003}
+      rotation: {x: 0.0312451, y: -0.06772404, z: 0.15689854, w: 0.98479444}
+    right:
+      position: {x: 0.21855202, y: 1.2748067, z: 0.4300003}
+      rotation: {x: -0.0312451, y: 0.06772404, z: 0.15689854, w: 0.98479444}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.2276663
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.21855202, y: 1.4251932, z: 0.4300003}
+      rotation: {x: 0.0312451, y: -0.06772404, z: 0.15689854, w: 0.98479444}
+    right:
+      position: {x: 0.21855202, y: 1.2748067, z: 0.4300003}
+      rotation: {x: -0.0312451, y: 0.06772404, z: 0.15689854, w: 0.98479444}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.233043
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.21324202, y: 1.432954, z: 0.4300003}
+      rotation: {x: 0.0312451, y: -0.06772404, z: 0.15689854, w: 0.98479444}
+    right:
+      position: {x: 0.21324202, y: 1.267046, z: 0.4300003}
+      rotation: {x: -0.0312451, y: 0.06772404, z: 0.15689854, w: 0.98479444}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.2415042
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.20323429, y: 1.4475806, z: 0.4300003}
+      rotation: {x: 0.0312451, y: -0.06772404, z: 0.15689854, w: 0.98479444}
+    right:
+      position: {x: 0.20323429, y: 1.2524192, z: 0.4300003}
+      rotation: {x: -0.0312451, y: 0.06772404, z: 0.15689854, w: 0.98479444}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3017231
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.19322653, y: 1.4622074, z: 0.4300003}
+      rotation: {x: 0.03885849, y: -0.10591761, z: 0.23769031, w: 0.96476674}
+    right:
+      position: {x: 0.19322653, y: 1.2377925, z: 0.4300003}
+      rotation: {x: -0.03885849, y: 0.10591761, z: 0.23769031, w: 0.96476674}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3075978
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.18321879, y: 1.476834, z: 0.4300003}
+      rotation: {x: 0.04047689, y: -0.14068621, z: 0.3080442, w: 0.94004136}
+    right:
+      position: {x: 0.18321879, y: 1.2231658, z: 0.4300003}
+      rotation: {x: -0.04047689, y: 0.14068621, z: 0.3080442, w: 0.94004136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3132248
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17321105, y: 1.4914608, z: 0.4300003}
+      rotation: {x: 0.04047689, y: -0.14068621, z: 0.3080442, w: 0.94004136}
+    right:
+      position: {x: 0.17321105, y: 1.2085391, z: 0.4300003}
+      rotation: {x: -0.04047689, y: 0.14068621, z: 0.3080442, w: 0.94004136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3187513
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.16851327, y: 1.4983268, z: 0.4300003}
+      rotation: {x: 0.04047689, y: -0.14068621, z: 0.3080442, w: 0.94004136}
+    right:
+      position: {x: 0.16851327, y: 1.2016732, z: 0.4300003}
+      rotation: {x: -0.04047689, y: 0.14068621, z: 0.3080442, w: 0.94004136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3242272
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.16851327, y: 1.4983268, z: 0.4300003}
+      rotation: {x: 0.04047689, y: -0.14068621, z: 0.3080442, w: 0.94004136}
+    right:
+      position: {x: 0.16851327, y: 1.2016732, z: 0.4300003}
+      rotation: {x: -0.04047689, y: 0.14068621, z: 0.3080442, w: 0.94004136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.329549
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.16851327, y: 1.4983268, z: 0.4300003}
+      rotation: {x: 0.04047689, y: -0.14068621, z: 0.3080442, w: 0.94004136}
+    right:
+      position: {x: 0.16851327, y: 1.2016732, z: 0.4300003}
+      rotation: {x: -0.04047689, y: 0.14068621, z: 0.3080442, w: 0.94004136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3348589
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.16851327, y: 1.4983268, z: 0.4300003}
+      rotation: {x: 0.04047689, y: -0.14068621, z: 0.3080442, w: 0.94004136}
+    right:
+      position: {x: 0.16851327, y: 1.2016732, z: 0.4300003}
+      rotation: {x: -0.04047689, y: 0.14068621, z: 0.3080442, w: 0.94004136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.341844
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.16851327, y: 1.4983268, z: 0.4300003}
+      rotation: {x: 0.04047689, y: -0.14068621, z: 0.3080442, w: 0.94004136}
+    right:
+      position: {x: 0.16851327, y: 1.2016732, z: 0.4300003}
+      rotation: {x: -0.04047689, y: 0.14068621, z: 0.3080442, w: 0.94004136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.347343
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.16554537, y: 1.5026644, z: 0.4300003}
+      rotation: {x: 0.04047689, y: -0.14068621, z: 0.3080442, w: 0.94004136}
+    right:
+      position: {x: 0.16554537, y: 1.1973355, z: 0.4300003}
+      rotation: {x: -0.04047689, y: 0.14068621, z: 0.3080442, w: 0.94004136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3524052
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.16257747, y: 1.5070021, z: 0.4300003}
+      rotation: {x: 0.04047689, y: -0.14068621, z: 0.3080442, w: 0.94004136}
+    right:
+      position: {x: 0.16257747, y: 1.1929977, z: 0.4300003}
+      rotation: {x: -0.04047689, y: 0.14068621, z: 0.3080442, w: 0.94004136}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3577484
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.15960957, y: 1.5113399, z: 0.4300003}
+      rotation: {x: 0.038973846, y: -0.16284655, z: 0.35162452, w: 0.92104405}
+    right:
+      position: {x: 0.15960957, y: 1.18866, z: 0.4300003}
+      rotation: {x: -0.038973846, y: 0.16284655, z: 0.35162452, w: 0.92104405}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3634254
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.15664168, y: 1.5156776, z: 0.4300003}
+      rotation: {x: 0.038973846, y: -0.16284655, z: 0.35162452, w: 0.92104405}
+    right:
+      position: {x: 0.15664168, y: 1.1843224, z: 0.4300003}
+      rotation: {x: -0.038973846, y: 0.16284655, z: 0.35162452, w: 0.92104405}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3694016
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.15367377, y: 1.5200152, z: 0.4300003}
+      rotation: {x: 0.038973846, y: -0.16284655, z: 0.35162452, w: 0.92104405}
+    right:
+      position: {x: 0.15367377, y: 1.1799847, z: 0.4300003}
+      rotation: {x: -0.038973846, y: 0.16284655, z: 0.35162452, w: 0.92104405}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3749516
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.15367377, y: 1.5200152, z: 0.4300003}
+      rotation: {x: 0.038973846, y: -0.16284655, z: 0.35162452, w: 0.92104405}
+    right:
+      position: {x: 0.15367377, y: 1.1799847, z: 0.4300003}
+      rotation: {x: -0.038973846, y: 0.16284655, z: 0.35162452, w: 0.92104405}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3811463
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.15367377, y: 1.5200152, z: 0.4300003}
+      rotation: {x: 0.038973846, y: -0.16284655, z: 0.35162452, w: 0.92104405}
+    right:
+      position: {x: 0.15367377, y: 1.1799847, z: 0.4300003}
+      rotation: {x: -0.038973846, y: 0.16284655, z: 0.35162452, w: 0.92104405}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3865472
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.15367377, y: 1.5200152, z: 0.4300003}
+      rotation: {x: 0.038973846, y: -0.16284655, z: 0.35162452, w: 0.92104405}
+    right:
+      position: {x: 0.15367377, y: 1.1799847, z: 0.4300003}
+      rotation: {x: -0.038973846, y: 0.16284655, z: 0.35162452, w: 0.92104405}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3915458
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.15367377, y: 1.5200152, z: 0.4300003}
+      rotation: {x: 0.038973846, y: -0.16284655, z: 0.35162452, w: 0.92104405}
+    right:
+      position: {x: 0.15367377, y: 1.1799847, z: 0.4300003}
+      rotation: {x: -0.038973846, y: 0.16284655, z: 0.35162452, w: 0.92104405}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.3964412
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.15367377, y: 1.5200152, z: 0.4300003}
+      rotation: {x: 0.038973846, y: -0.16284655, z: 0.35162452, w: 0.92104405}
+    right:
+      position: {x: 0.15367377, y: 1.1799847, z: 0.4300003}
+      rotation: {x: -0.038973846, y: 0.16284655, z: 0.35162452, w: 0.92104405}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4018894
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.15162987, y: 1.5230024, z: 0.4300003}
+      rotation: {x: 0.038973846, y: -0.16284655, z: 0.35162452, w: 0.92104405}
+    right:
+      position: {x: 0.15162987, y: 1.1769974, z: 0.4300003}
+      rotation: {x: -0.038973846, y: 0.16284655, z: 0.35162452, w: 0.92104405}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.407728
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14958596, y: 1.5259898, z: 0.4300003}
+      rotation: {x: 0.038973846, y: -0.16284655, z: 0.35162452, w: 0.92104405}
+    right:
+      position: {x: 0.14958596, y: 1.1740103, z: 0.4300003}
+      rotation: {x: -0.038973846, y: 0.16284655, z: 0.35162452, w: 0.92104405}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4131129
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14754206, y: 1.5289768, z: 0.4300003}
+      rotation: {x: 0.03679393, y: -0.17809989, z: 0.38113722, w: 0.9064553}
+    right:
+      position: {x: 0.14754206, y: 1.171023, z: 0.4300003}
+      rotation: {x: -0.03679393, y: 0.17809989, z: 0.38113722, w: 0.9064553}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4198501
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14549816, y: 1.5319641, z: 0.4300003}
+      rotation: {x: 0.03679393, y: -0.17809989, z: 0.38113722, w: 0.9064553}
+    right:
+      position: {x: 0.14549816, y: 1.1680357, z: 0.4300003}
+      rotation: {x: -0.03679393, y: 0.17809989, z: 0.38113722, w: 0.9064553}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4250225
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14345425, y: 1.5349514, z: 0.4300003}
+      rotation: {x: 0.03679393, y: -0.17809989, z: 0.38113722, w: 0.9064553}
+    right:
+      position: {x: 0.14345425, y: 1.1650485, z: 0.4300003}
+      rotation: {x: -0.03679393, y: 0.17809989, z: 0.38113722, w: 0.9064553}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4300025
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14345425, y: 1.5349514, z: 0.4300003}
+      rotation: {x: 0.03679393, y: -0.17809989, z: 0.38113722, w: 0.9064553}
+    right:
+      position: {x: 0.14345425, y: 1.1650485, z: 0.4300003}
+      rotation: {x: -0.03679393, y: 0.17809989, z: 0.38113722, w: 0.9064553}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4349573
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14345425, y: 1.5349514, z: 0.4300003}
+      rotation: {x: 0.03679393, y: -0.17809989, z: 0.38113722, w: 0.9064553}
+    right:
+      position: {x: 0.14345425, y: 1.1650485, z: 0.4300003}
+      rotation: {x: -0.03679393, y: 0.17809989, z: 0.38113722, w: 0.9064553}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.441835
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14345425, y: 1.5349514, z: 0.4300003}
+      rotation: {x: 0.03679393, y: -0.17809989, z: 0.38113722, w: 0.9064553}
+    right:
+      position: {x: 0.14345425, y: 1.1650485, z: 0.4300003}
+      rotation: {x: -0.03679393, y: 0.17809989, z: 0.38113722, w: 0.9064553}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4479742
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14345425, y: 1.5349514, z: 0.4300003}
+      rotation: {x: 0.03679393, y: -0.17809989, z: 0.38113722, w: 0.9064553}
+    right:
+      position: {x: 0.14345425, y: 1.1650485, z: 0.4300003}
+      rotation: {x: -0.03679393, y: 0.17809989, z: 0.38113722, w: 0.9064553}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4547898
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14276353, y: 1.5359609, z: 0.4300003}
+      rotation: {x: 0.03679393, y: -0.17809989, z: 0.38113722, w: 0.9064553}
+    right:
+      position: {x: 0.14276353, y: 1.1640389, z: 0.4300003}
+      rotation: {x: -0.03679393, y: 0.17809989, z: 0.38113722, w: 0.9064553}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4621394
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14207281, y: 1.5369705, z: 0.4300003}
+      rotation: {x: 0.03679393, y: -0.17809989, z: 0.38113722, w: 0.9064553}
+    right:
+      position: {x: 0.14207281, y: 1.1630294, z: 0.4300003}
+      rotation: {x: -0.03679393, y: 0.17809989, z: 0.38113722, w: 0.9064553}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4672498
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14138208, y: 1.53798, z: 0.4300003}
+      rotation: {x: 0.035846006, y: -0.18324274, z: 0.39100677, w: 0.9012496}
+    right:
+      position: {x: 0.14138208, y: 1.16202, z: 0.4300003}
+      rotation: {x: -0.035846006, y: 0.18324274, z: 0.39100677, w: 0.9012496}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4724426
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14069137, y: 1.5389895, z: 0.4300003}
+      rotation: {x: 0.035846006, y: -0.18324274, z: 0.39100677, w: 0.9012496}
+    right:
+      position: {x: 0.14069137, y: 1.1610104, z: 0.4300003}
+      rotation: {x: -0.035846006, y: 0.18324274, z: 0.39100677, w: 0.9012496}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4777209
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14000064, y: 1.5399991, z: 0.4300003}
+      rotation: {x: 0.035846006, y: -0.18324274, z: 0.39100677, w: 0.9012496}
+    right:
+      position: {x: 0.14000064, y: 1.1600009, z: 0.4300003}
+      rotation: {x: -0.035846006, y: 0.18324274, z: 0.39100677, w: 0.9012496}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4828781
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14000064, y: 1.5399991, z: 0.4300003}
+      rotation: {x: 0.035846006, y: -0.18324274, z: 0.39100677, w: 0.9012496}
+    right:
+      position: {x: 0.14000064, y: 1.1600009, z: 0.4300003}
+      rotation: {x: -0.035846006, y: 0.18324274, z: 0.39100677, w: 0.9012496}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4873188
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14000064, y: 1.5399991, z: 0.4300003}
+      rotation: {x: 0.035846006, y: -0.18324274, z: 0.39100677, w: 0.9012496}
+    right:
+      position: {x: 0.14000064, y: 1.1600009, z: 0.4300003}
+      rotation: {x: -0.035846006, y: 0.18324274, z: 0.39100677, w: 0.9012496}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.4929004
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14000064, y: 1.5399991, z: 0.4300003}
+      rotation: {x: 0.035846006, y: -0.18324274, z: 0.39100677, w: 0.9012496}
+    right:
+      position: {x: 0.14000064, y: 1.1600009, z: 0.4300003}
+      rotation: {x: -0.035846006, y: 0.18324274, z: 0.39100677, w: 0.9012496}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.5015098
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14000064, y: 1.5399991, z: 0.4300003}
+      rotation: {x: 0.035846006, y: -0.18324274, z: 0.39100677, w: 0.9012496}
+    right:
+      position: {x: 0.14000064, y: 1.1600009, z: 0.4300003}
+      rotation: {x: -0.035846006, y: 0.18324274, z: 0.39100677, w: 0.9012496}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.5071111
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14057317, y: 1.5391624, z: 0.4300003}
+      rotation: {x: 0.035846006, y: -0.18324274, z: 0.39100677, w: 0.9012496}
+    right:
+      position: {x: 0.14057317, y: 1.1608377, z: 0.4300003}
+      rotation: {x: -0.035846006, y: 0.18324274, z: 0.39100677, w: 0.9012496}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.513081
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14114568, y: 1.5383255, z: 0.4300003}
+      rotation: {x: 0.035846006, y: -0.18324274, z: 0.39100677, w: 0.9012496}
+    right:
+      position: {x: 0.14114568, y: 1.1616744, z: 0.4300003}
+      rotation: {x: -0.035846006, y: 0.18324274, z: 0.39100677, w: 0.9012496}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.5187774
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1417182, y: 1.5374887, z: 0.4300003}
+      rotation: {x: 0.036639277, y: -0.17898056, z: 0.38283002, w: 0.90557426}
+    right:
+      position: {x: 0.1417182, y: 1.1625111, z: 0.4300003}
+      rotation: {x: -0.036639277, y: 0.17898056, z: 0.38283002, w: 0.90557426}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.5240581
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14536032, y: 1.5321658, z: 0.4300003}
+      rotation: {x: 0.036639277, y: -0.17898056, z: 0.38283002, w: 0.90557426}
+    right:
+      position: {x: 0.14536032, y: 1.1678343, z: 0.4300003}
+      rotation: {x: -0.036639277, y: 0.17898056, z: 0.38283002, w: 0.90557426}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.5907708
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14900243, y: 1.5268427, z: 0.4300003}
+      rotation: {x: 0.036639277, y: -0.17898056, z: 0.38283002, w: 0.90557426}
+    right:
+      position: {x: 0.14900243, y: 1.1731575, z: 0.4300003}
+      rotation: {x: -0.036639277, y: 0.17898056, z: 0.38283002, w: 0.90557426}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.5976192
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.15207203, y: 1.5223564, z: 0.4300003}
+      rotation: {x: 0.039642185, y: -0.15606679, z: 0.3383843, w: 0.9271288}
+    right:
+      position: {x: 0.15207203, y: 1.1776437, z: 0.4300003}
+      rotation: {x: -0.039642185, y: 0.15606679, z: 0.3383843, w: 0.9271288}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.6031686
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.15514162, y: 1.51787, z: 0.4300003}
+      rotation: {x: 0.039642185, y: -0.15606679, z: 0.3383843, w: 0.9271288}
+    right:
+      position: {x: 0.15514162, y: 1.1821301, z: 0.4300003}
+      rotation: {x: -0.039642185, y: 0.15606679, z: 0.3383843, w: 0.9271288}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.6088226
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1582112, y: 1.5133836, z: 0.4300003}
+      rotation: {x: 0.039642185, y: -0.15606679, z: 0.3383843, w: 0.9271288}
+    right:
+      position: {x: 0.1582112, y: 1.1866163, z: 0.4300003}
+      rotation: {x: -0.039642185, y: 0.15606679, z: 0.3383843, w: 0.9271288}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.6151149
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1582112, y: 1.5133836, z: 0.4300003}
+      rotation: {x: 0.039642185, y: -0.15606679, z: 0.3383843, w: 0.9271288}
+    right:
+      position: {x: 0.1582112, y: 1.1866163, z: 0.4300003}
+      rotation: {x: -0.039642185, y: 0.15606679, z: 0.3383843, w: 0.9271288}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.6205897
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1582112, y: 1.5133836, z: 0.4300003}
+      rotation: {x: 0.039642185, y: -0.15606679, z: 0.3383843, w: 0.9271288}
+    right:
+      position: {x: 0.1582112, y: 1.1866163, z: 0.4300003}
+      rotation: {x: -0.039642185, y: 0.15606679, z: 0.3383843, w: 0.9271288}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.6256834
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1582112, y: 1.5133836, z: 0.4300003}
+      rotation: {x: 0.039642185, y: -0.15606679, z: 0.3383843, w: 0.9271288}
+    right:
+      position: {x: 0.1582112, y: 1.1866163, z: 0.4300003}
+      rotation: {x: -0.039642185, y: 0.15606679, z: 0.3383843, w: 0.9271288}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.6314088
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1582112, y: 1.5133836, z: 0.4300003}
+      rotation: {x: 0.039642185, y: -0.15606679, z: 0.3383843, w: 0.9271288}
+    right:
+      position: {x: 0.1582112, y: 1.1866163, z: 0.4300003}
+      rotation: {x: -0.039642185, y: 0.15606679, z: 0.3383843, w: 0.9271288}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.6368091
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.16154741, y: 1.5085076, z: 0.4300003}
+      rotation: {x: 0.039642185, y: -0.15606679, z: 0.3383843, w: 0.9271288}
+    right:
+      position: {x: 0.16154741, y: 1.1914923, z: 0.4300003}
+      rotation: {x: -0.039642185, y: 0.15606679, z: 0.3383843, w: 0.9271288}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.6419653
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.16488361, y: 1.5036316, z: 0.4300003}
+      rotation: {x: 0.039642185, y: -0.15606679, z: 0.3383843, w: 0.9271288}
+    right:
+      position: {x: 0.16488361, y: 1.1963682, z: 0.4300003}
+      rotation: {x: -0.039642185, y: 0.15606679, z: 0.3383843, w: 0.9271288}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.647261
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.16821983, y: 1.4987557, z: 0.4300003}
+      rotation: {x: 0.040519867, y: -0.13118891, z: 0.28908393, w: 0.947406}
+    right:
+      position: {x: 0.16821983, y: 1.2012442, z: 0.4300003}
+      rotation: {x: -0.040519867, y: 0.13118891, z: 0.28908393, w: 0.947406}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.6527922
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17155603, y: 1.4938797, z: 0.4300003}
+      rotation: {x: 0.040519867, y: -0.13118891, z: 0.28908393, w: 0.947406}
+    right:
+      position: {x: 0.17155603, y: 1.2061203, z: 0.4300003}
+      rotation: {x: -0.040519867, y: 0.13118891, z: 0.28908393, w: 0.947406}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.66144
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17489223, y: 1.4890037, z: 0.4300003}
+      rotation: {x: 0.040519867, y: -0.13118891, z: 0.28908393, w: 0.947406}
+    right:
+      position: {x: 0.17489223, y: 1.2109963, z: 0.4300003}
+      rotation: {x: -0.040519867, y: 0.13118891, z: 0.28908393, w: 0.947406}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.667467
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17489223, y: 1.4890037, z: 0.4300003}
+      rotation: {x: 0.040519867, y: -0.13118891, z: 0.28908393, w: 0.947406}
+    right:
+      position: {x: 0.17489223, y: 1.2109963, z: 0.4300003}
+      rotation: {x: -0.040519867, y: 0.13118891, z: 0.28908393, w: 0.947406}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.672605
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17489223, y: 1.4890037, z: 0.4300003}
+      rotation: {x: 0.040519867, y: -0.13118891, z: 0.28908393, w: 0.947406}
+    right:
+      position: {x: 0.17489223, y: 1.2109963, z: 0.4300003}
+      rotation: {x: -0.040519867, y: 0.13118891, z: 0.28908393, w: 0.947406}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.6796758
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17489223, y: 1.4890037, z: 0.4300003}
+      rotation: {x: 0.040519867, y: -0.13118891, z: 0.28908393, w: 0.947406}
+    right:
+      position: {x: 0.17489223, y: 1.2109963, z: 0.4300003}
+      rotation: {x: -0.040519867, y: 0.13118891, z: 0.28908393, w: 0.947406}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.6864282
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17908545, y: 1.4828751, z: 0.4300003}
+      rotation: {x: 0.040519867, y: -0.13118891, z: 0.28908393, w: 0.947406}
+    right:
+      position: {x: 0.17908545, y: 1.2171248, z: 0.4300003}
+      rotation: {x: -0.040519867, y: 0.13118891, z: 0.28908393, w: 0.947406}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.6929967
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.18327865, y: 1.4767467, z: 0.4300003}
+      rotation: {x: 0.040519867, y: -0.13118891, z: 0.28908393, w: 0.947406}
+    right:
+      position: {x: 0.18327865, y: 1.2232535, z: 0.4300003}
+      rotation: {x: -0.040519867, y: 0.13118891, z: 0.28908393, w: 0.947406}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7014706
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.18747187, y: 1.4706181, z: 0.4300003}
+      rotation: {x: 0.03812956, y: -0.100279495, z: 0.22601855, w: 0.96819717}
+    right:
+      position: {x: 0.18747187, y: 1.2293819, z: 0.4300003}
+      rotation: {x: -0.03812956, y: 0.100279495, z: 0.22601855, w: 0.96819717}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7068278
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.19166508, y: 1.4644897, z: 0.4300003}
+      rotation: {x: 0.03812956, y: -0.100279495, z: 0.22601855, w: 0.96819717}
+    right:
+      position: {x: 0.19166508, y: 1.2355106, z: 0.4300003}
+      rotation: {x: -0.03812956, y: 0.100279495, z: 0.22601855, w: 0.96819717}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7119303
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.19585828, y: 1.458361, z: 0.4300003}
+      rotation: {x: 0.03812956, y: -0.100279495, z: 0.22601855, w: 0.96819717}
+    right:
+      position: {x: 0.19585828, y: 1.241639, z: 0.4300003}
+      rotation: {x: -0.03812956, y: 0.100279495, z: 0.22601855, w: 0.96819717}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7172021
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.19585828, y: 1.458361, z: 0.4300003}
+      rotation: {x: 0.03812956, y: -0.100279495, z: 0.22601855, w: 0.96819717}
+    right:
+      position: {x: 0.19585828, y: 1.241639, z: 0.4300003}
+      rotation: {x: -0.03812956, y: 0.100279495, z: 0.22601855, w: 0.96819717}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7228553
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.19585828, y: 1.458361, z: 0.4300003}
+      rotation: {x: 0.03812956, y: -0.100279495, z: 0.22601855, w: 0.96819717}
+    right:
+      position: {x: 0.19585828, y: 1.241639, z: 0.4300003}
+      rotation: {x: -0.03812956, y: 0.100279495, z: 0.22601855, w: 0.96819717}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7288036
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.19585828, y: 1.458361, z: 0.4300003}
+      rotation: {x: 0.03812956, y: -0.100279495, z: 0.22601855, w: 0.96819717}
+    right:
+      position: {x: 0.19585828, y: 1.241639, z: 0.4300003}
+      rotation: {x: -0.03812956, y: 0.100279495, z: 0.22601855, w: 0.96819717}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.734457
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.19585828, y: 1.458361, z: 0.4300003}
+      rotation: {x: 0.03812956, y: -0.100279495, z: 0.22601855, w: 0.96819717}
+    right:
+      position: {x: 0.19585828, y: 1.241639, z: 0.4300003}
+      rotation: {x: -0.03812956, y: 0.100279495, z: 0.22601855, w: 0.96819717}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7416942
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.20104048, y: 1.450787, z: 0.4300003}
+      rotation: {x: 0.03812956, y: -0.100279495, z: 0.22601855, w: 0.96819717}
+    right:
+      position: {x: 0.20104048, y: 1.249213, z: 0.4300003}
+      rotation: {x: -0.03812956, y: 0.100279495, z: 0.22601855, w: 0.96819717}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.747144
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.2062227, y: 1.4432131, z: 0.4300003}
+      rotation: {x: 0.03812956, y: -0.100279495, z: 0.22601855, w: 0.96819717}
+    right:
+      position: {x: 0.2062227, y: 1.2567871, z: 0.4300003}
+      rotation: {x: -0.03812956, y: 0.100279495, z: 0.22601855, w: 0.96819717}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7528887
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.21140489, y: 1.435639, z: 0.4300003}
+      rotation: {x: 0.029915601, y: -0.06321327, z: 0.14706108, w: 0.986652}
+    right:
+      position: {x: 0.21140489, y: 1.264361, z: 0.4300003}
+      rotation: {x: -0.029915601, y: 0.06321327, z: 0.14706108, w: 0.986652}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7614695
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.21658711, y: 1.4280651, z: 0.4300003}
+      rotation: {x: 0.029915601, y: -0.06321327, z: 0.14706108, w: 0.986652}
+    right:
+      position: {x: 0.21658711, y: 1.271935, z: 0.4300003}
+      rotation: {x: -0.029915601, y: 0.06321327, z: 0.14706108, w: 0.986652}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7666931
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.2217693, y: 1.420491, z: 0.4300003}
+      rotation: {x: 0.029915601, y: -0.06321327, z: 0.14706108, w: 0.986652}
+    right:
+      position: {x: 0.2217693, y: 1.279509, z: 0.4300003}
+      rotation: {x: -0.029915601, y: 0.06321327, z: 0.14706108, w: 0.986652}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7721714
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.2217693, y: 1.420491, z: 0.4300003}
+      rotation: {x: 0.029915601, y: -0.06321327, z: 0.14706108, w: 0.986652}
+    right:
+      position: {x: 0.2217693, y: 1.279509, z: 0.4300003}
+      rotation: {x: -0.029915601, y: 0.06321327, z: 0.14706108, w: 0.986652}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7775469
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.2217693, y: 1.420491, z: 0.4300003}
+      rotation: {x: 0.029915601, y: -0.06321327, z: 0.14706108, w: 0.986652}
+    right:
+      position: {x: 0.2217693, y: 1.279509, z: 0.4300003}
+      rotation: {x: -0.029915601, y: 0.06321327, z: 0.14706108, w: 0.986652}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7829701
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.2217693, y: 1.420491, z: 0.4300003}
+      rotation: {x: 0.029915601, y: -0.06321327, z: 0.14706108, w: 0.986652}
+    right:
+      position: {x: 0.2217693, y: 1.279509, z: 0.4300003}
+      rotation: {x: -0.029915601, y: 0.06321327, z: 0.14706108, w: 0.986652}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7888542
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.2217693, y: 1.420491, z: 0.4300003}
+      rotation: {x: 0.029915601, y: -0.06321327, z: 0.14706108, w: 0.986652}
+    right:
+      position: {x: 0.2217693, y: 1.279509, z: 0.4300003}
+      rotation: {x: -0.029915601, y: 0.06321327, z: 0.14706108, w: 0.986652}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.7949159
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.23337683, y: 1.4035261, z: 0.4300003}
+      rotation: {x: 0.029915601, y: -0.06321327, z: 0.14706108, w: 0.986652}
+    right:
+      position: {x: 0.23337683, y: 1.2964737, z: 0.4300003}
+      rotation: {x: -0.029915601, y: 0.06321327, z: 0.14706108, w: 0.986652}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.8559096
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.24498434, y: 1.3865612, z: 0.4300003}
+      rotation: {x: 0.029915601, y: -0.06321327, z: 0.14706108, w: 0.986652}
+    right:
+      position: {x: 0.24498434, y: 1.3134387, z: 0.4300003}
+      rotation: {x: -0.029915601, y: 0.06321327, z: 0.14706108, w: 0.986652}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.862062
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.25659186, y: 1.3695965, z: 0.4300003}
+      rotation: {x: -0.008246628, y: 0.01160983, z: -0.029523218, w: 0.9994627}
+    right:
+      position: {x: 0.25659186, y: 1.3304034, z: 0.4300003}
+      rotation: {x: 0.008246628, y: -0.01160983, z: -0.029523218, w: 0.9994627}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.8679588
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.26819935, y: 1.3526316, z: 0.4300003}
+      rotation: {x: -0.008246628, y: 0.01160983, z: -0.029523218, w: 0.9994627}
+    right:
+      position: {x: 0.26819935, y: 1.3473682, z: 0.4300003}
+      rotation: {x: 0.008246628, y: -0.01160983, z: -0.029523218, w: 0.9994627}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.8742533
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.27980685, y: 1.3356669, z: 0.4300003}
+      rotation: {x: -0.008246628, y: 0.01160983, z: -0.029523218, w: 0.9994627}
+    right:
+      position: {x: 0.27980685, y: 1.364333, z: 0.4300003}
+      rotation: {x: 0.008246628, y: -0.01160983, z: -0.029523218, w: 0.9994627}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.881578
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.27980685, y: 1.3356669, z: 0.4300003}
+      rotation: {x: -0.008246628, y: 0.01160983, z: -0.029523218, w: 0.9994627}
+    right:
+      position: {x: 0.27980685, y: 1.364333, z: 0.4300003}
+      rotation: {x: 0.008246628, y: -0.01160983, z: -0.029523218, w: 0.9994627}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.8888534
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.27980685, y: 1.3356669, z: 0.4300003}
+      rotation: {x: -0.008246628, y: 0.01160983, z: -0.029523218, w: 0.9994627}
+    right:
+      position: {x: 0.27980685, y: 1.364333, z: 0.4300003}
+      rotation: {x: 0.008246628, y: -0.01160983, z: -0.029523218, w: 0.9994627}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.8954912
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.27980685, y: 1.3356669, z: 0.4300003}
+      rotation: {x: -0.008246628, y: 0.01160983, z: -0.029523218, w: 0.9994627}
+    right:
+      position: {x: 0.27980685, y: 1.364333, z: 0.4300003}
+      rotation: {x: 0.008246628, y: -0.01160983, z: -0.029523218, w: 0.9994627}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9012848
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.28530955, y: 1.3276246, z: 0.4300003}
+      rotation: {x: -0.008246628, y: 0.01160983, z: -0.029523218, w: 0.9994627}
+    right:
+      position: {x: 0.28530955, y: 1.3723755, z: 0.4300003}
+      rotation: {x: 0.008246628, y: -0.01160983, z: -0.029523218, w: 0.9994627}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9073976
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.29081225, y: 1.3195822, z: 0.4300003}
+      rotation: {x: -0.008246628, y: 0.01160983, z: -0.029523218, w: 0.9994627}
+    right:
+      position: {x: 0.29081225, y: 1.380418, z: 0.4300003}
+      rotation: {x: 0.008246628, y: -0.01160983, z: -0.029523218, w: 0.9994627}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9128739
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.296315, y: 1.3115398, z: 0.4300003}
+      rotation: {x: -0.034906242, y: 0.041394684, z: -0.11098586, w: 0.9923458}
+    right:
+      position: {x: 0.296315, y: 1.3884604, z: 0.4300003}
+      rotation: {x: 0.034906242, y: -0.041394684, z: -0.11098586, w: 0.9923458}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9186276
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30181772, y: 1.3034973, z: 0.4300003}
+      rotation: {x: -0.034906242, y: 0.041394684, z: -0.11098586, w: 0.9923458}
+    right:
+      position: {x: 0.30181772, y: 1.3965027, z: 0.4300003}
+      rotation: {x: 0.034906242, y: -0.041394684, z: -0.11098586, w: 0.9923458}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.924267
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30732042, y: 1.2954549, z: 0.4300003}
+      rotation: {x: -0.034906242, y: 0.041394684, z: -0.11098586, w: 0.9923458}
+    right:
+      position: {x: 0.30732042, y: 1.4045452, z: 0.4300003}
+      rotation: {x: 0.034906242, y: -0.041394684, z: -0.11098586, w: 0.9923458}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9302478
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30732042, y: 1.2954549, z: 0.4300003}
+      rotation: {x: -0.034906242, y: 0.041394684, z: -0.11098586, w: 0.9923458}
+    right:
+      position: {x: 0.30732042, y: 1.4045452, z: 0.4300003}
+      rotation: {x: 0.034906242, y: -0.041394684, z: -0.11098586, w: 0.9923458}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.936191
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30732042, y: 1.2954549, z: 0.4300003}
+      rotation: {x: -0.034906242, y: 0.041394684, z: -0.11098586, w: 0.9923458}
+    right:
+      position: {x: 0.30732042, y: 1.4045452, z: 0.4300003}
+      rotation: {x: 0.034906242, y: -0.041394684, z: -0.11098586, w: 0.9923458}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9422714
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30732042, y: 1.2954549, z: 0.4300003}
+      rotation: {x: -0.034906242, y: 0.041394684, z: -0.11098586, w: 0.9923458}
+    right:
+      position: {x: 0.30732042, y: 1.4045452, z: 0.4300003}
+      rotation: {x: 0.034906242, y: -0.041394684, z: -0.11098586, w: 0.9923458}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9464606
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30732042, y: 1.2954549, z: 0.4300003}
+      rotation: {x: -0.034906242, y: 0.041394684, z: -0.11098586, w: 0.9923458}
+    right:
+      position: {x: 0.30732042, y: 1.4045452, z: 0.4300003}
+      rotation: {x: 0.034906242, y: -0.041394684, z: -0.11098586, w: 0.9923458}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.952313
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.31254697, y: 1.287816, z: 0.4300003}
+      rotation: {x: -0.034906242, y: 0.041394684, z: -0.11098586, w: 0.9923458}
+    right:
+      position: {x: 0.31254697, y: 1.412184, z: 0.4300003}
+      rotation: {x: 0.034906242, y: -0.041394684, z: -0.11098586, w: 0.9923458}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9596161
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.31777352, y: 1.2801772, z: 0.4300003}
+      rotation: {x: -0.034906242, y: 0.041394684, z: -0.11098586, w: 0.9923458}
+    right:
+      position: {x: 0.31777352, y: 1.4198229, z: 0.4300003}
+      rotation: {x: 0.034906242, y: -0.041394684, z: -0.11098586, w: 0.9923458}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9660262
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.32300007, y: 1.2725384, z: 0.4300003}
+      rotation: {x: -0.06458138, y: 0.065390065, z: -0.18585587, w: 0.9782694}
+    right:
+      position: {x: 0.32300007, y: 1.4274616, z: 0.4300003}
+      rotation: {x: 0.06458138, y: -0.065390065, z: -0.18585587, w: 0.9782694}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9711678
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.32822663, y: 1.2648996, z: 0.4300003}
+      rotation: {x: -0.06458138, y: 0.065390065, z: -0.18585587, w: 0.9782694}
+    right:
+      position: {x: 0.32822663, y: 1.4351006, z: 0.4300003}
+      rotation: {x: 0.06458138, y: -0.065390065, z: -0.18585587, w: 0.9782694}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9767766
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.33345315, y: 1.2572608, z: 0.4300003}
+      rotation: {x: -0.06458138, y: 0.065390065, z: -0.18585587, w: 0.9782694}
+    right:
+      position: {x: 0.33345315, y: 1.4427392, z: 0.4300003}
+      rotation: {x: 0.06458138, y: -0.065390065, z: -0.18585587, w: 0.9782694}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9820677
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.33345315, y: 1.2572608, z: 0.4300003}
+      rotation: {x: -0.06458138, y: 0.065390065, z: -0.18585587, w: 0.9782694}
+    right:
+      position: {x: 0.33345315, y: 1.4427392, z: 0.4300003}
+      rotation: {x: 0.06458138, y: -0.065390065, z: -0.18585587, w: 0.9782694}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9879671
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.33345315, y: 1.2572608, z: 0.4300003}
+      rotation: {x: -0.06458138, y: 0.065390065, z: -0.18585587, w: 0.9782694}
+    right:
+      position: {x: 0.33345315, y: 1.4427392, z: 0.4300003}
+      rotation: {x: 0.06458138, y: -0.065390065, z: -0.18585587, w: 0.9782694}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 1.9930075
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.33345315, y: 1.2572608, z: 0.4300003}
+      rotation: {x: -0.06458138, y: 0.065390065, z: -0.18585587, w: 0.9782694}
+    right:
+      position: {x: 0.33345315, y: 1.4427392, z: 0.4300003}
+      rotation: {x: 0.06458138, y: -0.065390065, z: -0.18585587, w: 0.9782694}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.0019825
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.33345315, y: 1.2572608, z: 0.4300003}
+      rotation: {x: -0.06458138, y: 0.065390065, z: -0.18585587, w: 0.9782694}
+    right:
+      position: {x: 0.33345315, y: 1.4427392, z: 0.4300003}
+      rotation: {x: 0.06458138, y: -0.065390065, z: -0.18585587, w: 0.9782694}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.0075648
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3382489, y: 1.2502515, z: 0.4300003}
+      rotation: {x: -0.06458138, y: 0.065390065, z: -0.18585587, w: 0.9782694}
+    right:
+      position: {x: 0.3382489, y: 1.4497484, z: 0.4300003}
+      rotation: {x: 0.06458138, y: -0.065390065, z: -0.18585587, w: 0.9782694}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.0139844
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.34304464, y: 1.2432425, z: 0.4300003}
+      rotation: {x: -0.06458138, y: 0.065390065, z: -0.18585587, w: 0.9782694}
+    right:
+      position: {x: 0.34304464, y: 1.4567575, z: 0.4300003}
+      rotation: {x: 0.06458138, y: -0.065390065, z: -0.18585587, w: 0.9782694}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.0198107
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3478404, y: 1.2362334, z: 0.4300003}
+      rotation: {x: -0.09501158, y: 0.0832711, z: -0.25178894, w: 0.9595005}
+    right:
+      position: {x: 0.3478404, y: 1.4637668, z: 0.4300003}
+      rotation: {x: 0.09501158, y: -0.0832711, z: -0.25178894, w: 0.9595005}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.0252502
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.35263616, y: 1.229224, z: 0.4300003}
+      rotation: {x: -0.09501158, y: 0.0832711, z: -0.25178894, w: 0.9595005}
+    right:
+      position: {x: 0.35263616, y: 1.4707758, z: 0.4300003}
+      rotation: {x: 0.09501158, y: -0.0832711, z: -0.25178894, w: 0.9595005}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.0313845
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3574319, y: 1.2222149, z: 0.4300003}
+      rotation: {x: -0.09501158, y: 0.0832711, z: -0.25178894, w: 0.9595005}
+    right:
+      position: {x: 0.3574319, y: 1.477785, z: 0.4300003}
+      rotation: {x: 0.09501158, y: -0.0832711, z: -0.25178894, w: 0.9595005}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.0371928
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3574319, y: 1.2222149, z: 0.4300003}
+      rotation: {x: -0.09501158, y: 0.0832711, z: -0.25178894, w: 0.9595005}
+    right:
+      position: {x: 0.3574319, y: 1.477785, z: 0.4300003}
+      rotation: {x: 0.09501158, y: -0.0832711, z: -0.25178894, w: 0.9595005}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.0426557
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3574319, y: 1.2222149, z: 0.4300003}
+      rotation: {x: -0.09501158, y: 0.0832711, z: -0.25178894, w: 0.9595005}
+    right:
+      position: {x: 0.3574319, y: 1.477785, z: 0.4300003}
+      rotation: {x: 0.09501158, y: -0.0832711, z: -0.25178894, w: 0.9595005}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.0482924
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3574319, y: 1.2222149, z: 0.4300003}
+      rotation: {x: -0.09501158, y: 0.0832711, z: -0.25178894, w: 0.9595005}
+    right:
+      position: {x: 0.3574319, y: 1.477785, z: 0.4300003}
+      rotation: {x: 0.09501158, y: -0.0832711, z: -0.25178894, w: 0.9595005}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.0539353
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3574319, y: 1.2222149, z: 0.4300003}
+      rotation: {x: -0.09501158, y: 0.0832711, z: -0.25178894, w: 0.9595005}
+    right:
+      position: {x: 0.3574319, y: 1.477785, z: 0.4300003}
+      rotation: {x: 0.09501158, y: -0.0832711, z: -0.25178894, w: 0.9595005}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.061175
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36121827, y: 1.216681, z: 0.4300003}
+      rotation: {x: -0.09501158, y: 0.0832711, z: -0.25178894, w: 0.9595005}
+    right:
+      position: {x: 0.36121827, y: 1.4833189, z: 0.4300003}
+      rotation: {x: 0.09501158, y: -0.0832711, z: -0.25178894, w: 0.9595005}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.0666468
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36500463, y: 1.2111471, z: 0.4300003}
+      rotation: {x: -0.09501158, y: 0.0832711, z: -0.25178894, w: 0.9595005}
+    right:
+      position: {x: 0.36500463, y: 1.4888527, z: 0.4300003}
+      rotation: {x: 0.09501158, y: -0.0832711, z: -0.25178894, w: 0.9595005}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.070772
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36937588, y: 1.2047583, z: 0.4300003}
+      rotation: {x: -0.12085262, y: 0.09435969, z: -0.30163988, w: 0.9410124}
+    right:
+      position: {x: 0.36937588, y: 1.4952416, z: 0.4300003}
+      rotation: {x: 0.12085262, y: -0.09435969, z: -0.30163988, w: 0.9410124}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.0762658
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.37374717, y: 1.1983696, z: 0.4300003}
+      rotation: {x: -0.12085262, y: 0.09435969, z: -0.30163988, w: 0.9410124}
+    right:
+      position: {x: 0.37374717, y: 1.5016304, z: 0.4300003}
+      rotation: {x: 0.12085262, y: -0.09435969, z: -0.30163988, w: 0.9410124}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.1414356
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.37811843, y: 1.191981, z: 0.4300003}
+      rotation: {x: -0.124968015, y: 0.095823854, z: -0.30915105, w: 0.9378841}
+    right:
+      position: {x: 0.37811843, y: 1.5080192, z: 0.4300003}
+      rotation: {x: 0.124968015, y: -0.095823854, z: -0.30915105, w: 0.9378841}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.1479115
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3787033, y: 1.1911261, z: 0.4300003}
+      rotation: {x: -0.124968015, y: 0.095823854, z: -0.30915105, w: 0.9378841}
+    right:
+      position: {x: 0.3787033, y: 1.508874, z: 0.4300003}
+      rotation: {x: 0.124968015, y: -0.095823854, z: -0.30915105, w: 0.9378841}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.1536427
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3792882, y: 1.1902711, z: 0.4300003}
+      rotation: {x: -0.124968015, y: 0.095823854, z: -0.30915105, w: 0.9378841}
+    right:
+      position: {x: 0.3792882, y: 1.5097289, z: 0.4300003}
+      rotation: {x: 0.124968015, y: -0.095823854, z: -0.30915105, w: 0.9378841}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.1609879
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3792882, y: 1.1902711, z: 0.4300003}
+      rotation: {x: -0.124968015, y: 0.095823854, z: -0.30915105, w: 0.9378841}
+    right:
+      position: {x: 0.3792882, y: 1.5097289, z: 0.4300003}
+      rotation: {x: 0.124968015, y: -0.095823854, z: -0.30915105, w: 0.9378841}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.167144
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3792882, y: 1.1902711, z: 0.4300003}
+      rotation: {x: -0.124968015, y: 0.095823854, z: -0.30915105, w: 0.9378841}
+    right:
+      position: {x: 0.3792882, y: 1.5097289, z: 0.4300003}
+      rotation: {x: 0.124968015, y: -0.095823854, z: -0.30915105, w: 0.9378841}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.1725013
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3792882, y: 1.1902711, z: 0.4300003}
+      rotation: {x: -0.124968015, y: 0.095823854, z: -0.30915105, w: 0.9378841}
+    right:
+      position: {x: 0.3792882, y: 1.5097289, z: 0.4300003}
+      rotation: {x: 0.124968015, y: -0.095823854, z: -0.30915105, w: 0.9378841}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.1780062
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3832305, y: 1.1845093, z: 0.4300003}
+      rotation: {x: -0.124968015, y: 0.095823854, z: -0.30915105, w: 0.9378841}
+    right:
+      position: {x: 0.3832305, y: 1.5154908, z: 0.4300003}
+      rotation: {x: 0.124968015, y: -0.095823854, z: -0.30915105, w: 0.9378841}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.1832485
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3871728, y: 1.1787474, z: 0.4300003}
+      rotation: {x: -0.124968015, y: 0.095823854, z: -0.30915105, w: 0.9378841}
+    right:
+      position: {x: 0.3871728, y: 1.5212525, z: 0.4300003}
+      rotation: {x: 0.124968015, y: -0.095823854, z: -0.30915105, w: 0.9378841}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.1894093
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3911151, y: 1.1729856, z: 0.4300003}
+      rotation: {x: -0.15344383, y: 0.10390067, z: -0.35836473, w: 0.91500515}
+    right:
+      position: {x: 0.3911151, y: 1.5270144, z: 0.4300003}
+      rotation: {x: 0.15344383, y: -0.10390067, z: -0.35836473, w: 0.91500515}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.194996
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39505738, y: 1.1672237, z: 0.4300003}
+      rotation: {x: -0.15344383, y: 0.10390067, z: -0.35836473, w: 0.91500515}
+    right:
+      position: {x: 0.39505738, y: 1.5327761, z: 0.4300003}
+      rotation: {x: 0.15344383, y: -0.10390067, z: -0.35836473, w: 0.91500515}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.2019858
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39899972, y: 1.161462, z: 0.4300003}
+      rotation: {x: -0.15344383, y: 0.10390067, z: -0.35836473, w: 0.91500515}
+    right:
+      position: {x: 0.39899972, y: 1.5385381, z: 0.4300003}
+      rotation: {x: 0.15344383, y: -0.10390067, z: -0.35836473, w: 0.91500515}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.2092257
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39899972, y: 1.161462, z: 0.4300003}
+      rotation: {x: -0.15344383, y: 0.10390067, z: -0.35836473, w: 0.91500515}
+    right:
+      position: {x: 0.39899972, y: 1.5385381, z: 0.4300003}
+      rotation: {x: 0.15344383, y: -0.10390067, z: -0.35836473, w: 0.91500515}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.214629
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39899972, y: 1.161462, z: 0.4300003}
+      rotation: {x: -0.15344383, y: 0.10390067, z: -0.35836473, w: 0.91500515}
+    right:
+      position: {x: 0.39899972, y: 1.5385381, z: 0.4300003}
+      rotation: {x: 0.15344383, y: -0.10390067, z: -0.35836473, w: 0.91500515}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.219964
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39899972, y: 1.161462, z: 0.4300003}
+      rotation: {x: -0.15344383, y: 0.10390067, z: -0.35836473, w: 0.91500515}
+    right:
+      position: {x: 0.39899972, y: 1.5385381, z: 0.4300003}
+      rotation: {x: 0.15344383, y: -0.10390067, z: -0.35836473, w: 0.91500515}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.2249405
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39899972, y: 1.161462, z: 0.4300003}
+      rotation: {x: -0.15344383, y: 0.10390067, z: -0.35836473, w: 0.91500515}
+    right:
+      position: {x: 0.39899972, y: 1.5385381, z: 0.4300003}
+      rotation: {x: 0.15344383, y: -0.10390067, z: -0.35836473, w: 0.91500515}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.2304602
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39906803, y: 1.161362, z: 0.4300003}
+      rotation: {x: -0.15344383, y: 0.10390067, z: -0.35836473, w: 0.91500515}
+    right:
+      position: {x: 0.39906803, y: 1.5386379, z: 0.4300003}
+      rotation: {x: 0.15344383, y: -0.10390067, z: -0.35836473, w: 0.91500515}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.2369282
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39913633, y: 1.1612623, z: 0.4300003}
+      rotation: {x: -0.15344383, y: 0.10390067, z: -0.35836473, w: 0.91500515}
+    right:
+      position: {x: 0.39913633, y: 1.5387378, z: 0.4300003}
+      rotation: {x: 0.15344383, y: -0.10390067, z: -0.35836473, w: 0.91500515}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.2422957
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39920464, y: 1.1611626, z: 0.4300003}
+      rotation: {x: -0.15394738, y: 0.104012676, z: -0.35919496, w: 0.9145822}
+    right:
+      position: {x: 0.39920464, y: 1.5388376, z: 0.4300003}
+      rotation: {x: 0.15394738, y: -0.104012676, z: -0.35919496, w: 0.9145822}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.2478287
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39927292, y: 1.1610626, z: 0.4300003}
+      rotation: {x: -0.15394738, y: 0.104012676, z: -0.35919496, w: 0.9145822}
+    right:
+      position: {x: 0.39927292, y: 1.5389373, z: 0.4300003}
+      rotation: {x: 0.15394738, y: -0.104012676, z: -0.35919496, w: 0.9145822}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.2532709
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39934123, y: 1.1609628, z: 0.4300003}
+      rotation: {x: -0.15394738, y: 0.104012676, z: -0.35919496, w: 0.9145822}
+    right:
+      position: {x: 0.39934123, y: 1.5390371, z: 0.4300003}
+      rotation: {x: 0.15394738, y: -0.104012676, z: -0.35919496, w: 0.9145822}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.2613165
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39934123, y: 1.1609628, z: 0.4300003}
+      rotation: {x: -0.15394738, y: 0.104012676, z: -0.35919496, w: 0.9145822}
+    right:
+      position: {x: 0.39934123, y: 1.5390371, z: 0.4300003}
+      rotation: {x: 0.15394738, y: -0.104012676, z: -0.35919496, w: 0.9145822}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.2664423
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39934123, y: 1.1609628, z: 0.4300003}
+      rotation: {x: -0.15394738, y: 0.104012676, z: -0.35919496, w: 0.9145822}
+    right:
+      position: {x: 0.39934123, y: 1.5390371, z: 0.4300003}
+      rotation: {x: 0.15394738, y: -0.104012676, z: -0.35919496, w: 0.9145822}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.2719438
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39934123, y: 1.1609628, z: 0.4300003}
+      rotation: {x: -0.15394738, y: 0.104012676, z: -0.35919496, w: 0.9145822}
+    right:
+      position: {x: 0.39934123, y: 1.5390371, z: 0.4300003}
+      rotation: {x: 0.15394738, y: -0.104012676, z: -0.35919496, w: 0.9145822}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.2771888
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39934123, y: 1.1609628, z: 0.4300003}
+      rotation: {x: -0.15394738, y: 0.104012676, z: -0.35919496, w: 0.9145822}
+    right:
+      position: {x: 0.39934123, y: 1.5390371, z: 0.4300003}
+      rotation: {x: 0.15394738, y: -0.104012676, z: -0.35919496, w: 0.9145822}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.282643
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39819258, y: 1.1626416, z: 0.4300003}
+      rotation: {x: -0.15394738, y: 0.104012676, z: -0.35919496, w: 0.9145822}
+    right:
+      position: {x: 0.39819258, y: 1.5373583, z: 0.4300003}
+      rotation: {x: 0.15394738, y: -0.104012676, z: -0.35919496, w: 0.9145822}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.2881165
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3970439, y: 1.1643205, z: 0.4300003}
+      rotation: {x: -0.15394738, y: 0.104012676, z: -0.35919496, w: 0.9145822}
+    right:
+      position: {x: 0.3970439, y: 1.5356796, z: 0.4300003}
+      rotation: {x: 0.15394738, y: -0.104012676, z: -0.35919496, w: 0.9145822}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.293818
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.39589527, y: 1.1659992, z: 0.4300003}
+      rotation: {x: -0.14552188, y: 0.102001294, z: -0.3451293, w: 0.92157745}
+    right:
+      position: {x: 0.39589527, y: 1.5340008, z: 0.4300003}
+      rotation: {x: 0.14552188, y: -0.102001294, z: -0.3451293, w: 0.92157745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.30108
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3947466, y: 1.167678, z: 0.4300003}
+      rotation: {x: -0.14552188, y: 0.102001294, z: -0.3451293, w: 0.92157745}
+    right:
+      position: {x: 0.3947466, y: 1.5323222, z: 0.4300003}
+      rotation: {x: 0.14552188, y: -0.102001294, z: -0.3451293, w: 0.92157745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.3071914
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.393598, y: 1.1693568, z: 0.4300003}
+      rotation: {x: -0.14552188, y: 0.102001294, z: -0.3451293, w: 0.92157745}
+    right:
+      position: {x: 0.393598, y: 1.5306432, z: 0.4300003}
+      rotation: {x: 0.14552188, y: -0.102001294, z: -0.3451293, w: 0.92157745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.312751
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.393598, y: 1.1693568, z: 0.4300003}
+      rotation: {x: -0.14552188, y: 0.102001294, z: -0.3451293, w: 0.92157745}
+    right:
+      position: {x: 0.393598, y: 1.5306432, z: 0.4300003}
+      rotation: {x: 0.14552188, y: -0.102001294, z: -0.3451293, w: 0.92157745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.3185768
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.393598, y: 1.1693568, z: 0.4300003}
+      rotation: {x: -0.14552188, y: 0.102001294, z: -0.3451293, w: 0.92157745}
+    right:
+      position: {x: 0.393598, y: 1.5306432, z: 0.4300003}
+      rotation: {x: 0.14552188, y: -0.102001294, z: -0.3451293, w: 0.92157745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.3241892
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.393598, y: 1.1693568, z: 0.4300003}
+      rotation: {x: -0.14552188, y: 0.102001294, z: -0.3451293, w: 0.92157745}
+    right:
+      position: {x: 0.393598, y: 1.5306432, z: 0.4300003}
+      rotation: {x: 0.14552188, y: -0.102001294, z: -0.3451293, w: 0.92157745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.329933
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.393598, y: 1.1693568, z: 0.4300003}
+      rotation: {x: -0.14552188, y: 0.102001294, z: -0.3451293, w: 0.92157745}
+    right:
+      position: {x: 0.393598, y: 1.5306432, z: 0.4300003}
+      rotation: {x: 0.14552188, y: -0.102001294, z: -0.3451293, w: 0.92157745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.3358076
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38719502, y: 1.178715, z: 0.4300003}
+      rotation: {x: -0.14552188, y: 0.102001294, z: -0.3451293, w: 0.92157745}
+    right:
+      position: {x: 0.38719502, y: 1.521285, z: 0.4300003}
+      rotation: {x: 0.14552188, y: -0.102001294, z: -0.3451293, w: 0.92157745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.401267
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.38079208, y: 1.1880732, z: 0.4300003}
+      rotation: {x: -0.14552188, y: 0.102001294, z: -0.3451293, w: 0.92157745}
+    right:
+      position: {x: 0.38079208, y: 1.5119269, z: 0.4300003}
+      rotation: {x: 0.14552188, y: -0.102001294, z: -0.3451293, w: 0.92157745}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.407952
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3743891, y: 1.1974313, z: 0.4300003}
+      rotation: {x: -0.10055193, y: 0.08593772, z: -0.26289618, w: 0.9557142}
+    right:
+      position: {x: 0.3743891, y: 1.5025687, z: 0.4300003}
+      rotation: {x: 0.10055193, y: -0.08593772, z: -0.26289618, w: 0.9557142}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.4139304
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36798614, y: 1.2067894, z: 0.4300003}
+      rotation: {x: -0.10055193, y: 0.08593772, z: -0.26289618, w: 0.9557142}
+    right:
+      position: {x: 0.36798614, y: 1.4932106, z: 0.4300003}
+      rotation: {x: 0.10055193, y: -0.08593772, z: -0.26289618, w: 0.9557142}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.4206624
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36158317, y: 1.2161477, z: 0.4300003}
+      rotation: {x: -0.10055193, y: 0.08593772, z: -0.26289618, w: 0.9557142}
+    right:
+      position: {x: 0.36158317, y: 1.4838523, z: 0.4300003}
+      rotation: {x: 0.10055193, y: -0.08593772, z: -0.26289618, w: 0.9557142}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.4268334
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36158317, y: 1.2161477, z: 0.4300003}
+      rotation: {x: -0.10055193, y: 0.08593772, z: -0.26289618, w: 0.9557142}
+    right:
+      position: {x: 0.36158317, y: 1.4838523, z: 0.4300003}
+      rotation: {x: 0.10055193, y: -0.08593772, z: -0.26289618, w: 0.9557142}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.4323328
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36158317, y: 1.2161477, z: 0.4300003}
+      rotation: {x: -0.10055193, y: 0.08593772, z: -0.26289618, w: 0.9557142}
+    right:
+      position: {x: 0.36158317, y: 1.4838523, z: 0.4300003}
+      rotation: {x: 0.10055193, y: -0.08593772, z: -0.26289618, w: 0.9557142}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.441408
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.36158317, y: 1.2161477, z: 0.4300003}
+      rotation: {x: -0.10055193, y: 0.08593772, z: -0.26289618, w: 0.9557142}
+    right:
+      position: {x: 0.36158317, y: 1.4838523, z: 0.4300003}
+      rotation: {x: 0.10055193, y: -0.08593772, z: -0.26289618, w: 0.9557142}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.446779
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.35720173, y: 1.2225513, z: 0.4300003}
+      rotation: {x: -0.10055193, y: 0.08593772, z: -0.26289618, w: 0.9557142}
+    right:
+      position: {x: 0.35720173, y: 1.4774487, z: 0.4300003}
+      rotation: {x: 0.10055193, y: -0.08593772, z: -0.26289618, w: 0.9557142}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.4528434
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.35282025, y: 1.228955, z: 0.4300003}
+      rotation: {x: -0.10055193, y: 0.08593772, z: -0.26289618, w: 0.9557142}
+    right:
+      position: {x: 0.35282025, y: 1.471045, z: 0.4300003}
+      rotation: {x: 0.10055193, y: -0.08593772, z: -0.26289618, w: 0.9557142}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.4614112
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.34843883, y: 1.2353587, z: 0.4300003}
+      rotation: {x: -0.07220565, y: 0.070426665, z: -0.20324303, w: 0.9739193}
+    right:
+      position: {x: 0.34843883, y: 1.4646413, z: 0.4300003}
+      rotation: {x: 0.07220565, y: -0.070426665, z: -0.20324303, w: 0.9739193}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.466836
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.34405738, y: 1.2417624, z: 0.4300003}
+      rotation: {x: -0.07220565, y: 0.070426665, z: -0.20324303, w: 0.9739193}
+    right:
+      position: {x: 0.34405738, y: 1.4582378, z: 0.4300003}
+      rotation: {x: 0.07220565, y: -0.070426665, z: -0.20324303, w: 0.9739193}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.4723673
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.33967596, y: 1.248166, z: 0.4300003}
+      rotation: {x: -0.07220565, y: 0.070426665, z: -0.20324303, w: 0.9739193}
+    right:
+      position: {x: 0.33967596, y: 1.4518341, z: 0.4300003}
+      rotation: {x: 0.07220565, y: -0.070426665, z: -0.20324303, w: 0.9739193}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.48147
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.33967596, y: 1.248166, z: 0.4300003}
+      rotation: {x: -0.07220565, y: 0.070426665, z: -0.20324303, w: 0.9739193}
+    right:
+      position: {x: 0.33967596, y: 1.4518341, z: 0.4300003}
+      rotation: {x: 0.07220565, y: -0.070426665, z: -0.20324303, w: 0.9739193}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.4875224
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.33967596, y: 1.248166, z: 0.4300003}
+      rotation: {x: -0.07220565, y: 0.070426665, z: -0.20324303, w: 0.9739193}
+    right:
+      position: {x: 0.33967596, y: 1.4518341, z: 0.4300003}
+      rotation: {x: 0.07220565, y: -0.070426665, z: -0.20324303, w: 0.9739193}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.4930496
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.33967596, y: 1.248166, z: 0.4300003}
+      rotation: {x: -0.07220565, y: 0.070426665, z: -0.20324303, w: 0.9739193}
+    right:
+      position: {x: 0.33967596, y: 1.4518341, z: 0.4300003}
+      rotation: {x: 0.07220565, y: -0.070426665, z: -0.20324303, w: 0.9739193}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.5027945
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.33318892, y: 1.257647, z: 0.4300003}
+      rotation: {x: -0.07220565, y: 0.070426665, z: -0.20324303, w: 0.9739193}
+    right:
+      position: {x: 0.33318892, y: 1.442353, z: 0.4300003}
+      rotation: {x: 0.07220565, y: -0.070426665, z: -0.20324303, w: 0.9739193}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.5185242
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.32670188, y: 1.2671281, z: 0.4300003}
+      rotation: {x: -0.07220565, y: 0.070426665, z: -0.20324303, w: 0.9739193}
+    right:
+      position: {x: 0.32670188, y: 1.4328718, z: 0.4300003}
+      rotation: {x: 0.07220565, y: -0.070426665, z: -0.20324303, w: 0.9739193}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.5265443
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.3202148, y: 1.2766092, z: 0.4300003}
+      rotation: {x: -0.034821916, y: 0.0413148, z: -0.11075339, w: 0.99237806}
+    right:
+      position: {x: 0.3202148, y: 1.4233907, z: 0.4300003}
+      rotation: {x: 0.034821916, y: -0.0413148, z: -0.11075339, w: 0.99237806}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.5359406
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.31372777, y: 1.2860901, z: 0.4300003}
+      rotation: {x: -0.034821916, y: 0.0413148, z: -0.11075339, w: 0.99237806}
+    right:
+      position: {x: 0.31372777, y: 1.4139097, z: 0.4300003}
+      rotation: {x: 0.034821916, y: -0.0413148, z: -0.11075339, w: 0.99237806}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.5444326
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30724072, y: 1.2955712, z: 0.4300003}
+      rotation: {x: -0.034821916, y: 0.0413148, z: -0.11075339, w: 0.99237806}
+    right:
+      position: {x: 0.30724072, y: 1.4044287, z: 0.4300003}
+      rotation: {x: 0.034821916, y: -0.0413148, z: -0.11075339, w: 0.99237806}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.5519943
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30724072, y: 1.2955712, z: 0.4300003}
+      rotation: {x: -0.034821916, y: 0.0413148, z: -0.11075339, w: 0.99237806}
+    right:
+      position: {x: 0.30724072, y: 1.4044287, z: 0.4300003}
+      rotation: {x: 0.034821916, y: -0.0413148, z: -0.11075339, w: 0.99237806}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.5614452
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.30172223, y: 1.3036368, z: 0.4300003}
+      rotation: {x: -0.034821916, y: 0.0413148, z: -0.11075339, w: 0.99237806}
+    right:
+      position: {x: 0.30172223, y: 1.3963633, z: 0.4300003}
+      rotation: {x: 0.034821916, y: -0.0413148, z: -0.11075339, w: 0.99237806}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.5701504
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.29620376, y: 1.3117021, z: 0.4300003}
+      rotation: {x: -0.034821916, y: 0.0413148, z: -0.11075339, w: 0.99237806}
+    right:
+      position: {x: 0.29620376, y: 1.3882978, z: 0.4300003}
+      rotation: {x: 0.034821916, y: -0.0413148, z: -0.11075339, w: 0.99237806}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.577447
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.29068527, y: 1.3197676, z: 0.4300003}
+      rotation: {x: -0.00810784, y: 0.011426022, z: -0.029047588, w: 0.99947983}
+    right:
+      position: {x: 0.29068527, y: 1.3802323, z: 0.4300003}
+      rotation: {x: 0.00810784, y: -0.011426022, z: -0.029047588, w: 0.99947983}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.5841546
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.2851668, y: 1.3278332, z: 0.4300003}
+      rotation: {x: -0.00810784, y: 0.011426022, z: -0.029047588, w: 0.99947983}
+    right:
+      position: {x: 0.2851668, y: 1.3721669, z: 0.4300003}
+      rotation: {x: 0.00810784, y: -0.011426022, z: -0.029047588, w: 0.99947983}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.5901692
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.27964827, y: 1.3358986, z: 0.4300003}
+      rotation: {x: -0.00810784, y: 0.011426022, z: -0.029047588, w: 0.99947983}
+    right:
+      position: {x: 0.27964827, y: 1.3641013, z: 0.4300003}
+      rotation: {x: 0.00810784, y: -0.011426022, z: -0.029047588, w: 0.99947983}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.6011522
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.27964827, y: 1.3358986, z: 0.4300003}
+      rotation: {x: -0.00810784, y: 0.011426022, z: -0.029047588, w: 0.99947983}
+    right:
+      position: {x: 0.27964827, y: 1.3641013, z: 0.4300003}
+      rotation: {x: 0.00810784, y: -0.011426022, z: -0.029047588, w: 0.99947983}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.6072967
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.26880866, y: 1.3517412, z: 0.4300003}
+      rotation: {x: -0.00810784, y: 0.011426022, z: -0.029047588, w: 0.99947983}
+    right:
+      position: {x: 0.26880866, y: 1.3482587, z: 0.4300003}
+      rotation: {x: 0.00810784, y: -0.011426022, z: -0.029047588, w: 0.99947983}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.6713884
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.25796902, y: 1.3675839, z: 0.4300003}
+      rotation: {x: -0.00810784, y: 0.011426022, z: -0.029047588, w: 0.99947983}
+    right:
+      position: {x: 0.25796902, y: 1.3324163, z: 0.4300003}
+      rotation: {x: 0.00810784, y: -0.011426022, z: -0.029047588, w: 0.99947983}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.6814184
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.24712941, y: 1.3834263, z: 0.4300003}
+      rotation: {x: 0.028288782, y: -0.058089815, z: 0.13580097, w: 0.9886271}
+    right:
+      position: {x: 0.24712941, y: 1.3165737, z: 0.4300003}
+      rotation: {x: -0.028288782, y: 0.058089815, z: 0.13580097, w: 0.9886271}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.6873457
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.23628978, y: 1.3992689, z: 0.4300003}
+      rotation: {x: 0.028288782, y: -0.058089815, z: 0.13580097, w: 0.9886271}
+    right:
+      position: {x: 0.23628978, y: 1.3007313, z: 0.4300003}
+      rotation: {x: -0.028288782, y: 0.058089815, z: 0.13580097, w: 0.9886271}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.6930478
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.22545019, y: 1.4151113, z: 0.4300003}
+      rotation: {x: 0.028288782, y: -0.058089815, z: 0.13580097, w: 0.9886271}
+    right:
+      position: {x: 0.22545019, y: 1.2848887, z: 0.4300003}
+      rotation: {x: -0.028288782, y: 0.058089815, z: 0.13580097, w: 0.9886271}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7011685
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.22545019, y: 1.4151113, z: 0.4300003}
+      rotation: {x: 0.028288782, y: -0.058089815, z: 0.13580097, w: 0.9886271}
+    right:
+      position: {x: 0.22545019, y: 1.2848887, z: 0.4300003}
+      rotation: {x: -0.028288782, y: 0.058089815, z: 0.13580097, w: 0.9886271}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7071447
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.22545019, y: 1.4151113, z: 0.4300003}
+      rotation: {x: 0.028288782, y: -0.058089815, z: 0.13580097, w: 0.9886271}
+    right:
+      position: {x: 0.22545019, y: 1.2848887, z: 0.4300003}
+      rotation: {x: -0.028288782, y: 0.058089815, z: 0.13580097, w: 0.9886271}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7128203
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.22545019, y: 1.4151113, z: 0.4300003}
+      rotation: {x: 0.028288782, y: -0.058089815, z: 0.13580097, w: 0.9886271}
+    right:
+      position: {x: 0.22545019, y: 1.2848887, z: 0.4300003}
+      rotation: {x: -0.028288782, y: 0.058089815, z: 0.13580097, w: 0.9886271}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7184818
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.2203311, y: 1.422593, z: 0.4300003}
+      rotation: {x: 0.028288782, y: -0.058089815, z: 0.13580097, w: 0.9886271}
+    right:
+      position: {x: 0.2203311, y: 1.2774069, z: 0.4300003}
+      rotation: {x: -0.028288782, y: 0.058089815, z: 0.13580097, w: 0.9886271}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7239466
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.21521202, y: 1.4300747, z: 0.4300003}
+      rotation: {x: 0.028288782, y: -0.058089815, z: 0.13580097, w: 0.9886271}
+    right:
+      position: {x: 0.21521202, y: 1.2699252, z: 0.4300003}
+      rotation: {x: -0.028288782, y: 0.058089815, z: 0.13580097, w: 0.9886271}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7296627
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.2100929, y: 1.4375565, z: 0.4300003}
+      rotation: {x: 0.037237786, y: -0.09446459, z: 0.21389483, w: 0.9715651}
+    right:
+      position: {x: 0.2100929, y: 1.2624434, z: 0.4300003}
+      rotation: {x: -0.037237786, y: 0.09446459, z: 0.21389483, w: 0.9715651}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7354534
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.20497382, y: 1.4450382, z: 0.4300003}
+      rotation: {x: 0.037237786, y: -0.09446459, z: 0.21389483, w: 0.9715651}
+    right:
+      position: {x: 0.20497382, y: 1.2549617, z: 0.4300003}
+      rotation: {x: -0.037237786, y: 0.09446459, z: 0.21389483, w: 0.9715651}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7409656
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1998547, y: 1.45252, z: 0.4300003}
+      rotation: {x: 0.037237786, y: -0.09446459, z: 0.21389483, w: 0.9715651}
+    right:
+      position: {x: 0.1998547, y: 1.2474799, z: 0.4300003}
+      rotation: {x: -0.037237786, y: 0.09446459, z: 0.21389483, w: 0.9715651}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7470593
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1998547, y: 1.45252, z: 0.4300003}
+      rotation: {x: 0.037237786, y: -0.09446459, z: 0.21389483, w: 0.9715651}
+    right:
+      position: {x: 0.1998547, y: 1.2474799, z: 0.4300003}
+      rotation: {x: -0.037237786, y: 0.09446459, z: 0.21389483, w: 0.9715651}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7523324
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1998547, y: 1.45252, z: 0.4300003}
+      rotation: {x: 0.037237786, y: -0.09446459, z: 0.21389483, w: 0.9715651}
+    right:
+      position: {x: 0.1998547, y: 1.2474799, z: 0.4300003}
+      rotation: {x: -0.037237786, y: 0.09446459, z: 0.21389483, w: 0.9715651}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.757628
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1998547, y: 1.45252, z: 0.4300003}
+      rotation: {x: 0.037237786, y: -0.09446459, z: 0.21389483, w: 0.9715651}
+    right:
+      position: {x: 0.1998547, y: 1.2474799, z: 0.4300003}
+      rotation: {x: -0.037237786, y: 0.09446459, z: 0.21389483, w: 0.9715651}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7642133
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1998547, y: 1.45252, z: 0.4300003}
+      rotation: {x: 0.037237786, y: -0.09446459, z: 0.21389483, w: 0.9715651}
+    right:
+      position: {x: 0.1998547, y: 1.2474799, z: 0.4300003}
+      rotation: {x: -0.037237786, y: 0.09446459, z: 0.21389483, w: 0.9715651}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7713683
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.19540843, y: 1.4590185, z: 0.4300003}
+      rotation: {x: 0.037237786, y: -0.09446459, z: 0.21389483, w: 0.9715651}
+    right:
+      position: {x: 0.19540843, y: 1.2409815, z: 0.4300003}
+      rotation: {x: -0.037237786, y: 0.09446459, z: 0.21389483, w: 0.9715651}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7765625
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.19096215, y: 1.4655168, z: 0.4300003}
+      rotation: {x: 0.037237786, y: -0.09446459, z: 0.21389483, w: 0.9715651}
+    right:
+      position: {x: 0.19096215, y: 1.234483, z: 0.4300003}
+      rotation: {x: -0.037237786, y: 0.09446459, z: 0.21389483, w: 0.9715651}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7817507
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.18651588, y: 1.4720151, z: 0.4300003}
+      rotation: {x: 0.040427875, y: -0.12713253, z: 0.28092977, w: 0.9504112}
+    right:
+      position: {x: 0.18651588, y: 1.2279847, z: 0.4300003}
+      rotation: {x: -0.040427875, y: 0.12713253, z: 0.28092977, w: 0.9504112}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7872012
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1820696, y: 1.4785136, z: 0.4300003}
+      rotation: {x: 0.040427875, y: -0.12713253, z: 0.28092977, w: 0.9504112}
+    right:
+      position: {x: 0.1820696, y: 1.2214862, z: 0.4300003}
+      rotation: {x: -0.040427875, y: 0.12713253, z: 0.28092977, w: 0.9504112}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7921135
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17762332, y: 1.485012, z: 0.4300003}
+      rotation: {x: 0.040427875, y: -0.12713253, z: 0.28092977, w: 0.9504112}
+    right:
+      position: {x: 0.17762332, y: 1.2149879, z: 0.4300003}
+      rotation: {x: -0.040427875, y: 0.12713253, z: 0.28092977, w: 0.9504112}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.7974117
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17762332, y: 1.485012, z: 0.4300003}
+      rotation: {x: 0.040427875, y: -0.12713253, z: 0.28092977, w: 0.9504112}
+    right:
+      position: {x: 0.17762332, y: 1.2149879, z: 0.4300003}
+      rotation: {x: -0.040427875, y: 0.12713253, z: 0.28092977, w: 0.9504112}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.8030071
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17762332, y: 1.485012, z: 0.4300003}
+      rotation: {x: 0.040427875, y: -0.12713253, z: 0.28092977, w: 0.9504112}
+    right:
+      position: {x: 0.17762332, y: 1.2149879, z: 0.4300003}
+      rotation: {x: -0.040427875, y: 0.12713253, z: 0.28092977, w: 0.9504112}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.8080702
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17762332, y: 1.485012, z: 0.4300003}
+      rotation: {x: 0.040427875, y: -0.12713253, z: 0.28092977, w: 0.9504112}
+    right:
+      position: {x: 0.17762332, y: 1.2149879, z: 0.4300003}
+      rotation: {x: -0.040427875, y: 0.12713253, z: 0.28092977, w: 0.9504112}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.8134706
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17762332, y: 1.485012, z: 0.4300003}
+      rotation: {x: 0.040427875, y: -0.12713253, z: 0.28092977, w: 0.9504112}
+    right:
+      position: {x: 0.17762332, y: 1.2149879, z: 0.4300003}
+      rotation: {x: -0.040427875, y: 0.12713253, z: 0.28092977, w: 0.9504112}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.8186831
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17762332, y: 1.485012, z: 0.4300003}
+      rotation: {x: 0.040427875, y: -0.12713253, z: 0.28092977, w: 0.9504112}
+    right:
+      position: {x: 0.17762332, y: 1.2149879, z: 0.4300003}
+      rotation: {x: -0.040427875, y: 0.12713253, z: 0.28092977, w: 0.9504112}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.823964
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17406195, y: 1.4902171, z: 0.4300003}
+      rotation: {x: 0.040427875, y: -0.12713253, z: 0.28092977, w: 0.9504112}
+    right:
+      position: {x: 0.17406195, y: 1.2097828, z: 0.4300003}
+      rotation: {x: -0.040427875, y: 0.12713253, z: 0.28092977, w: 0.9504112}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.8293333
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.17050059, y: 1.4954221, z: 0.4300003}
+      rotation: {x: 0.040427875, y: -0.12713253, z: 0.28092977, w: 0.9504112}
+    right:
+      position: {x: 0.17050059, y: 1.2045777, z: 0.4300003}
+      rotation: {x: -0.040427875, y: 0.12713253, z: 0.28092977, w: 0.9504112}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.8353899
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.16693923, y: 1.5006273, z: 0.4300003}
+      rotation: {x: 0.039834563, y: -0.15366833, z: 0.33368132, w: 0.92922336}
+    right:
+      position: {x: 0.16693923, y: 1.1993726, z: 0.4300003}
+      rotation: {x: -0.039834563, y: 0.15366833, z: 0.33368132, w: 0.92922336}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.8403614
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.16337787, y: 1.5058323, z: 0.4300003}
+      rotation: {x: 0.039834563, y: -0.15366833, z: 0.33368132, w: 0.92922336}
+    right:
+      position: {x: 0.16337787, y: 1.1941676, z: 0.4300003}
+      rotation: {x: -0.039834563, y: 0.15366833, z: 0.33368132, w: 0.92922336}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.846385
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1598165, y: 1.5110375, z: 0.4300003}
+      rotation: {x: 0.039834563, y: -0.15366833, z: 0.33368132, w: 0.92922336}
+    right:
+      position: {x: 0.1598165, y: 1.1889626, z: 0.4300003}
+      rotation: {x: -0.039834563, y: 0.15366833, z: 0.33368132, w: 0.92922336}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.8518574
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1598165, y: 1.5110375, z: 0.4300003}
+      rotation: {x: 0.039834563, y: -0.15366833, z: 0.33368132, w: 0.92922336}
+    right:
+      position: {x: 0.1598165, y: 1.1889626, z: 0.4300003}
+      rotation: {x: -0.039834563, y: 0.15366833, z: 0.33368132, w: 0.92922336}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.8612926
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.1598165, y: 1.5110375, z: 0.4300003}
+      rotation: {x: 0.039834563, y: -0.15366833, z: 0.33368132, w: 0.92922336}
+    right:
+      position: {x: 0.1598165, y: 1.1889626, z: 0.4300003}
+      rotation: {x: -0.039834563, y: 0.15366833, z: 0.33368132, w: 0.92922336}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.866882
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.15601084, y: 1.5165995, z: 0.4300003}
+      rotation: {x: 0.039834563, y: -0.15366833, z: 0.33368132, w: 0.92922336}
+    right:
+      position: {x: 0.15601084, y: 1.1834004, z: 0.4300003}
+      rotation: {x: -0.039834563, y: 0.15366833, z: 0.33368132, w: 0.92922336}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.9365823
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.15220518, y: 1.5221617, z: 0.4300003}
+      rotation: {x: 0.039834563, y: -0.15366833, z: 0.33368132, w: 0.92922336}
+    right:
+      position: {x: 0.15220518, y: 1.1778383, z: 0.4300003}
+      rotation: {x: -0.039834563, y: 0.15366833, z: 0.33368132, w: 0.92922336}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.9426117
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14839952, y: 1.5277238, z: 0.4300003}
+      rotation: {x: 0.036071554, y: -0.1820707, z: 0.38876095, w: 0.9024489}
+    right:
+      position: {x: 0.14839952, y: 1.1722763, z: 0.4300003}
+      rotation: {x: -0.036071554, y: 0.1820707, z: 0.38876095, w: 0.9024489}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.9484477
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14459386, y: 1.5332859, z: 0.4300003}
+      rotation: {x: 0.036071554, y: -0.1820707, z: 0.38876095, w: 0.9024489}
+    right:
+      position: {x: 0.14459386, y: 1.1667141, z: 0.4300003}
+      rotation: {x: -0.036071554, y: 0.1820707, z: 0.38876095, w: 0.9024489}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.95411
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14078821, y: 1.538848, z: 0.4300003}
+      rotation: {x: 0.036071554, y: -0.1820707, z: 0.38876095, w: 0.9024489}
+    right:
+      position: {x: 0.14078821, y: 1.161152, z: 0.4300003}
+      rotation: {x: -0.036071554, y: 0.1820707, z: 0.38876095, w: 0.9024489}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.9613886
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14078821, y: 1.538848, z: 0.4300003}
+      rotation: {x: 0.036071554, y: -0.1820707, z: 0.38876095, w: 0.9024489}
+    right:
+      position: {x: 0.14078821, y: 1.161152, z: 0.4300003}
+      rotation: {x: -0.036071554, y: 0.1820707, z: 0.38876095, w: 0.9024489}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.9680037
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14078821, y: 1.538848, z: 0.4300003}
+      rotation: {x: 0.036071554, y: -0.1820707, z: 0.38876095, w: 0.9024489}
+    right:
+      position: {x: 0.14078821, y: 1.161152, z: 0.4300003}
+      rotation: {x: -0.036071554, y: 0.1820707, z: 0.38876095, w: 0.9024489}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.9745607
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14078821, y: 1.538848, z: 0.4300003}
+      rotation: {x: 0.036071554, y: -0.1820707, z: 0.38876095, w: 0.9024489}
+    right:
+      position: {x: 0.14078821, y: 1.161152, z: 0.4300003}
+      rotation: {x: -0.036071554, y: 0.1820707, z: 0.38876095, w: 0.9024489}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.9817307
+    head:
+      position: {x: 0, y: 1.6299999, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14063057, y: 1.5390785, z: 0.4300003}
+      rotation: {x: 0.036071554, y: -0.1820707, z: 0.38876095, w: 0.9024489}
+    right:
+      position: {x: 0.14063057, y: 1.1609216, z: 0.4300003}
+      rotation: {x: -0.036071554, y: 0.1820707, z: 0.38876095, w: 0.9024489}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.9869668
+    head:
+      position: {x: 0, y: 1.63, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14059117, y: 1.539136, z: 0.4300003}
+      rotation: {x: 0.036071554, y: -0.1820707, z: 0.38876095, w: 0.9024489}
+    right:
+      position: {x: 0.14059117, y: 1.160864, z: 0.4300003}
+      rotation: {x: -0.036071554, y: 0.1820707, z: 0.38876095, w: 0.9024489}
+    gripLeft: 0.9
+    gripRight: 0.85
+  - time: 2.9925017
+    head:
+      position: {x: 0, y: 1.63, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+    left:
+      position: {x: -0.14052548, y: 1.5392319, z: 0.4300003}
+      rotation: {x: 0.035845812, y: -0.1832437, z: 0.3910086, w: 0.9012487}
+    right:
+      position: {x: 0.14052548, y: 1.160768, z: 0.4300003}
+      rotation: {x: -0.035845812, y: 0.1832437, z: 0.3910086, w: 0.9012487}
+    gripLeft: 0.9
+    gripRight: 0.85
