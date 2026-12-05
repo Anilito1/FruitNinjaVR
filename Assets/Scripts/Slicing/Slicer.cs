@@ -28,11 +28,31 @@ public class Slicer : MonoBehaviour
     // au lieu d'un new Mesh + new GameObject ×2 par coupe. La découpe est inchangée.
     // Matériau de cap : un cache PAR COULEUR (les couleurs viennent d'une palette fixe
     // de fruits) au lieu d'un new Material par coupe.
+    [SerializeField] Material dissolveMaterial;
+    [SerializeField] DissolvablePiece.Strategy dissolveStrategy;
     GameObject pieceTemplate;
     GameObjectPool piecePool;
     readonly Dictionary<Color, Material> capMaterialCache = new Dictionary<Color, Material>();
     [Tooltip("Stock initial de morceaux. Justification : ~2,9 coupes/s × 2 morceaux × ~2,5 s de chute ≈ 15 morceaux vivants (mesures avant : pic 16) ; 24 couvre les rafales.")]
     public int piecePoolStock = 24;
+
+    void Start() => EnsurePiecePool();
+
+    void InitializePiece(GameObject piece)
+    {
+        if (dissolveMaterial == null) return;
+        var dissolve = piece.AddComponent<DissolvablePiece>();
+        dissolve.Initialize(dissolveMaterial, dissolveStrategy);
+        dissolve.Finished += ReleasePiece;
+    }
+
+    static void ReleasePiece(DissolvablePiece piece)
+    {
+        if (piece.TryGetComponent(out PooledObject pooled))
+            pooled.ReturnToPool();
+        else
+            Destroy(piece.gameObject);
+    }
 
     void EnsurePiecePool()
     {
@@ -46,6 +66,7 @@ public class Slicer : MonoBehaviour
             pieceTemplate.SetActive(false);
         }
         piecePool = gameObject.AddComponent<GameObjectPool>();
+        piecePool.InstanceCreated += InitializePiece;
         piecePool.Init(pieceTemplate, piecePoolStock);
     }
 
@@ -639,6 +660,7 @@ public class Slicer : MonoBehaviour
             mf = go.AddComponent<MeshFilter>();
             mr = go.AddComponent<MeshRenderer>();
             go.AddComponent<SlicedPiece>();
+            InitializePiece(go);
         }
 
         Mesh mesh = mf.sharedMesh;
@@ -694,7 +716,13 @@ public class Slicer : MonoBehaviour
         mesh.RecalculateBounds();
 
         mf.sharedMesh = mesh;
-        mr.sharedMaterials = new Material[] { surfaceMat, capMat };
+        if (go.TryGetComponent(out DissolvablePiece dissolve))
+        {
+            dissolve.ResetForReuse(surfaceMat, capMat);
+            dissolve.StartDissolve();
+        }
+        else
+            mr.sharedMaterials = new[] { surfaceMat, capMat };
         return go;
     }
 

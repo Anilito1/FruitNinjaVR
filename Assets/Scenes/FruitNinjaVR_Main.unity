@@ -3626,6 +3626,8 @@ MonoBehaviour:
   slicedMass: 0.5
   enableSliceSounds: 1
   epsilon: 0.00001
+  dissolveMaterial: {fileID: 2100000, guid: 1055ed5074944c428d8c77165996ca28, type: 2}
+  dissolveStrategy: 0
   piecePoolStock: 24
 --- !u!4 &1176417442
 Transform:

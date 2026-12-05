@@ -15,6 +15,7 @@ public class SlicedPiece : MonoBehaviour
 
     void OnEnable()
     {
+        if (TryGetComponent<DissolvablePiece>(out _)) return;
         generation++;
         StartCoroutine(Expire(generation));
     }

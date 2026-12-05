@@ -7,6 +7,8 @@ public class DestroyFloor : MonoBehaviour
     
     void OnTriggerEnter(Collider other)
     {
+        if (other.TryGetComponent<DissolvablePiece>(out _)) return;
+
         foreach (string tag in tagsToDestroy)
         {
             if (other.gameObject.tag == tag) // CompareTag journalise une erreur si le tag n'existe pas (ex. « Slice » de la scène)

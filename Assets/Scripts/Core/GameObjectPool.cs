@@ -15,6 +15,7 @@ public class GameObjectPool : MonoBehaviour
 {
     [Tooltip("Prefab source (référence directe ou asset chargé par Addressables).")]
     public GameObject prefab;
+    public event System.Action<GameObject> InstanceCreated;
     [Tooltip("Stock initial instancié à la création du pool.")]
     public int initialStock = 8;
     [Tooltip("Plafond d'instances (0 = illimité). Au-delà, Get rend null et l'appelant se rabat sur Instantiate.")]
@@ -75,6 +76,7 @@ public class GameObjectPool : MonoBehaviour
         if (po == null) po = go.AddComponent<PooledObject>();
         po.Init(this, prefab.name);
         go.SetActive(false);
+        InstanceCreated?.Invoke(go);
         idle.Push(go);
         Created++;
         return go;
