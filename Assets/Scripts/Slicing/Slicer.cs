@@ -322,8 +322,6 @@ public class Slicer : MonoBehaviour
         var po = go.GetComponent<PooledObject>();
         if (po != null)
         {
-            var spawner = FindFirstObjectByType<FruitSpawner>();
-            if (spawner != null) spawner.NotifySliced(go);
             po.ReturnToPool();
         }
         else

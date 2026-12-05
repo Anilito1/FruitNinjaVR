@@ -8,6 +8,7 @@ public class DestroyFloor : MonoBehaviour
     void OnTriggerEnter(Collider other)
     {
         if (other.TryGetComponent<DissolvablePiece>(out _)) return;
+        if (PoolManager.Instance != null && PoolManager.Instance.IsActive(other.gameObject)) return;
 
         foreach (string tag in tagsToDestroy)
         {

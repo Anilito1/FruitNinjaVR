@@ -4902,6 +4902,7 @@ GameObject:
   - component: {fileID: 6189559055167786105}
   - component: {fileID: 3683233866336331247}
   - component: {fileID: 3129623900745801355}
+  - component: {fileID: 4397420449201666687}
   m_Layer: 0
   m_Name: FX_FruitJuice_PCVR
   m_TagString: Untagged
@@ -9783,3 +9784,16 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!114 &4397420449201666687
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8646769735343291758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8475d1abd6c97dc3ca6699f5dd6e56f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lifetime: 1.5

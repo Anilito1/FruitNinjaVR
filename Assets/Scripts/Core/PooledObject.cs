@@ -13,6 +13,7 @@ public class PooledObject : MonoBehaviour
 
     // Vrai tant que l'instance est sortie du pool (en jeu).
     public bool InUse { get; private set; }
+    public int UseGeneration { get; private set; }
 
     public void Init(GameObjectPool pool, string prefabName)
     {
@@ -20,7 +21,11 @@ public class PooledObject : MonoBehaviour
         PrefabName = prefabName;
     }
 
-    public void MarkInUse() => InUse = true;
+    public void MarkInUse()
+    {
+        InUse = true;
+        UseGeneration++;
+    }
 
     // Rend l'instance à son pool. Sans pool (fallback), destruction classique.
     // Sûr à appeler plusieurs fois : les appels suivants sont ignorés.

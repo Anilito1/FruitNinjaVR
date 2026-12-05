@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1042696672812657936}
   - component: {fileID: 1765816334160485408}
   - component: {fileID: 7294184947563644234}
+  - component: {fileID: 618173264918750489}
   m_Layer: 0
   m_Name: FX_FruitJuice_Quest
   m_TagString: Untagged
@@ -4891,3 +4892,16 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!114 &618173264918750489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1724614094902700288}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8475d1abd6c97dc3ca6699f5dd6e56f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lifetime: 1.1

@@ -63,16 +63,6 @@ public class FruitController : MonoBehaviour
         StartCoroutine(ReturnAfter(2f, generation));
     }
 
-    void OnBecameInvisible()
-    {
-        // Si le fruit sort de l'écran sans être coupé
-        if (!wasSliced && GameManager.Instance != null)
-        {
-            GameManager.Instance.OnFruitMissed(gameObject);
-            StartCoroutine(ReturnAfter(1f, generation));
-        }
-    }
-
     System.Collections.IEnumerator ReturnAfter(float delay, int gen)
     {
         yield return new WaitForSeconds(delay);

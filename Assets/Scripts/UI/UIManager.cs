@@ -48,6 +48,9 @@ public class UIManager : MonoBehaviour
     public Button MenuButton;
 
     // internes
+    [SerializeField, Range(0.1f, 0.2f)] float scoreRefreshInterval = 0.15f;
+    private int shownScore;
+    private Coroutine scoreRefresh;
     private int highScore;
     private Coroutine timeWarningCo;
     private GameManager gm;
@@ -65,6 +68,7 @@ public class UIManager : MonoBehaviour
         highScore = PlayerPrefs.GetInt("HighScore", 0);
         if (HighScoreText) HighScoreText.text = $"Best: {highScore}";
 
+        StopScoreRefresh();
         SetOnlyActive(StartMenuPanel);
 
         // Boutons Start Menu
@@ -166,7 +170,10 @@ public class UIManager : MonoBehaviour
     public void ShowGameUI(int score, float timeRemaining, int lives)
     {
         SetOnlyActive(GameUIPanel);
+        StopScoreRefresh();
+        shownScore = score;
         UpdateScore(score);
+        scoreRefresh = StartCoroutine(RefreshScore());
         UpdateTime(timeRemaining);
         UpdateLives(lives);
         UpdateCombo(0);
@@ -179,6 +186,7 @@ public class UIManager : MonoBehaviour
 
     public void ShowGameOverPanel(int finalScore, int fruits, int bombs)
     {
+        StopScoreRefresh();
         if (finalScore > highScore)
         {
             highScore = finalScore;
@@ -199,11 +207,33 @@ public class UIManager : MonoBehaviour
 
     public void ShowStartMenu()
     {
+        StopScoreRefresh();
         SetOnlyActive(StartMenuPanel);
         if (HighScoreText) HighScoreText.text = $"Best: {highScore}";
     }
 
     // ==================== UPDATES ====================
+    IEnumerator RefreshScore()
+    {
+        var wait = new WaitForSeconds(scoreRefreshInterval);
+        while (gm.IsGameRunning())
+        {
+            yield return wait;
+            int current = gm.GetCurrentScore();
+            if (current == shownScore) continue;
+            shownScore = current;
+            UpdateScore(current);
+        }
+        scoreRefresh = null;
+    }
+
+    void StopScoreRefresh()
+    {
+        if (scoreRefresh == null) return;
+        StopCoroutine(scoreRefresh);
+        scoreRefresh = null;
+    }
+
     public void UpdateScore(int score)
     {
         if (ScoreText) ScoreText.text = $"Score: {score}";

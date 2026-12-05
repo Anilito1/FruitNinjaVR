@@ -106,20 +106,14 @@ public class GameFX : MonoBehaviour
     {
         var fx = Spawn(juicePool, FruitJuicePrefab, point, 1f);
         if (fx == null) return null;
-        foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>())
-        {
-            var main = ps.main;
-            float alpha = main.startColor.color.a;
-            main.startColor = new Color(juiceColor.r, juiceColor.g, juiceColor.b, alpha);
-        }
-        ClearAndPlay(fx);
+        Play(fx, juiceColor);
         return fx;
     }
 
     public ParticleSystem PlayBombExplosion(Vector3 position, float scale = 1f)
     {
         var fx = Spawn(explosionPool, BombExplosionPrefab, position, scale);
-        if (fx != null) ClearAndPlay(fx);
+        if (fx != null) Play(fx, null);
         return fx;
     }
 
@@ -136,64 +130,15 @@ public class GameFX : MonoBehaviour
         {
             if (fallbackPrefab == null) return null;
             fx = Instantiate(fallbackPrefab, position, Quaternion.identity);
-            Destroy(fx.gameObject, MaxDuration(fx) + 0.5f); // pas de pool : comportement Part 1
         }
         fx.transform.localScale = Vector3.one * scale;
         return fx;
     }
 
-    // Clear + Play À LA RÉUTILISATION : aucune particule de l'usage précédent ne subsiste.
-    static void ClearAndPlay(ParticleSystem root)
+    static void Play(ParticleSystem particles, Color? tint)
     {
-        foreach (var ps in root.GetComponentsInChildren<ParticleSystem>())
-        {
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            ps.Clear(true);
-        }
-        root.Play(true);
-
-        // Retour au pool à la fin de l'effet (durée + marge), au lieu de Destroy.
-        var po = root.GetComponent<PooledObject>();
-        if (po != null)
-        {
-            var ret = root.GetComponent<FXReturn>();
-            if (ret == null) ret = root.gameObject.AddComponent<FXReturn>();
-            ret.ReturnAfter(MaxDuration(root) + 0.5f);
-        }
-    }
-
-    static float MaxDuration(ParticleSystem root)
-    {
-        float max = 0f;
-        foreach (var ps in root.GetComponentsInChildren<ParticleSystem>())
-            max = Mathf.Max(max, ps.main.duration + ps.main.startLifetime.constantMax);
-        return max;
-    }
-}
-
-// Retour au pool d'un FX à la fin de sa durée de vie (Part 2, Task 2).
-// Remplace Destroy(fx, durée) ; réarmé à chaque Play, caduc si l'instance est rendue avant.
-public class FXReturn : MonoBehaviour
-{
-    int generation;
-
-    public void ReturnAfter(float delay)
-    {
-        StopAllCoroutines();
-        StartCoroutine(ReturnRoutine(++generation, delay));
-    }
-
-    void OnDisable()
-    {
-        generation++;
-        StopAllCoroutines();
-    }
-
-    IEnumerator ReturnRoutine(int gen, float delay)
-    {
-        yield return new WaitForSeconds(delay);
-        if (gen != generation) yield break;
-        var po = GetComponent<PooledObject>();
-        if (po != null) po.ReturnToPool();
+        if (!particles.TryGetComponent(out AutoDisableFX playback))
+            playback = particles.gameObject.AddComponent<AutoDisableFX>();
+        playback.Play(tint);
     }
 }

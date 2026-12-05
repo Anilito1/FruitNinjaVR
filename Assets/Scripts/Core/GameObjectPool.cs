@@ -16,6 +16,7 @@ public class GameObjectPool : MonoBehaviour
     [Tooltip("Prefab source (référence directe ou asset chargé par Addressables).")]
     public GameObject prefab;
     public event System.Action<GameObject> InstanceCreated;
+    public event System.Action<GameObject> InstanceReturned;
     [Tooltip("Stock initial instancié à la création du pool.")]
     public int initialStock = 8;
     [Tooltip("Plafond d'instances (0 = illimité). Au-delà, Get rend null et l'appelant se rabat sur Instantiate.")]
@@ -104,7 +105,7 @@ public class GameObjectPool : MonoBehaviour
     // Réinitialisation complète à la réactivation (exigence Task 1) :
     // transform, vitesses, physique, colliders, apparence. Les données de jeu
     // (type, valeur, état coupé/explosé, durée de vie) sont réinitialisées par les
-    // composants eux-mêmes via OnEnable (FruitController, BombController, PooledLifetime).
+    // composants eux-mêmes via OnEnable (FruitController, BombController).
     void ResetInstance(GameObject go, Vector3 position, Quaternion rotation)
     {
         var t = go.transform;
@@ -149,6 +150,7 @@ public class GameObjectPool : MonoBehaviour
         go.transform.SetParent(idleRoot, false);
         idle.Push(go);
         Returned++;
+        InstanceReturned?.Invoke(go);
     }
 
     // Destruction finale : uniquement à l'arrêt / au déchargement (voir en-tête).

@@ -80,6 +80,7 @@ public class GameManager : MonoBehaviour
         gameRunning = true;
 
         consecutiveFruits = 0;
+        lastFruitTime = float.NegativeInfinity;
         totalFruitsSliced = 0;
         totalBombsTouched = 0;
 
@@ -111,10 +112,10 @@ public class GameManager : MonoBehaviour
 
     public void GoToMenu()
     {
-        CleanupObjects();
         gameRunning = false;
         if (gameTimerCoroutine != null) { StopCoroutine(gameTimerCoroutine); gameTimerCoroutine = null; }
         fruitSpawner?.StopSpawning();
+        CleanupObjects();
         ui?.ShowStartMenu();
     }
 
@@ -197,13 +198,7 @@ public class GameManager : MonoBehaviour
 
     private void CleanupObjects()
     {
-        // Pooling (Part 2, Task 1) : retour au stock des instances ACTIVES seulement
-        // (FindObjectsInactive.Exclude : le stock désactivé n'est pas touché).
-        var fruits = FindObjectsByType<FruitController>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        foreach (var f in fruits) if (f != null) Retire(f.gameObject);
-
-        var bombs = FindObjectsByType<BombController>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        foreach (var b in bombs) if (b != null) Retire(b.gameObject);
+        PoolManager.Instance?.ReturnAllActive();
 
         // Morceaux de fruits découpés (Task 2)
         var pieces = FindObjectsByType<SlicedPiece>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
@@ -217,10 +212,9 @@ public class GameManager : MonoBehaviour
         else Destroy(go);
     }
 
-    private void AddScore(int points)
+    public void AddScore(int points)
     {
         currentScore = Mathf.Max(0, currentScore + points);
-        ui?.UpdateScore(currentScore);
     }
 
     private void LoseLife()

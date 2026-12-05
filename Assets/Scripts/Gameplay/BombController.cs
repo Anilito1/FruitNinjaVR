@@ -34,8 +34,7 @@ public class BombController : MonoBehaviour
     private Vector3 originalPosition;
     private AudioSource audioSource;
     private int generation; // pooling : invalide la séquence d'explosion d'un usage précédent
-    private float returnDelay = -1f; // > 0 : retour au pool programmé après l'explosion
-    private float returnAt;
+    private int lastHitFrame = -1;
 
     // Mat/renderer internes du flash
     private Material _flashMat;
@@ -57,7 +56,7 @@ public class BombController : MonoBehaviour
         generation++;
         hitCount = 0;
         isExploding = false;
-        returnDelay = -1f;
+        lastHitFrame = -1;
         if (eclipseQuad != null) eclipseQuad.SetActive(false);
         if (_flashMat != null) SetMatAlpha(_flashMat, 0f);
     }
@@ -73,27 +72,13 @@ public class BombController : MonoBehaviour
         // DEBUG (facultatif) : espace = toucher
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) OnTouch();
 
-        // Retour au pool après l'explosion (voir ExplosionCoroutine). Fait dans Update
-        // pour rester actif même si l'objet est désactivé/réactivé entre-temps.
-        if (returnDelay > 0f && Time.time >= returnAt)
-        {
-            returnDelay = -1f;
-            var po = GetComponent<PooledObject>();
-            if (po != null) po.ReturnToPool();
-        }
     }
 
     public void OnTouch()
     {
-        if (isExploding) return;
-
+        if (isExploding || lastHitFrame == Time.frameCount) return;
+        lastHitFrame = Time.frameCount;
         hitCount++;
-        
-        // NOUVEAU : Notifier le GameManager
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.OnBombTouched();
-        }
         
         // Son de touche de bombe
         if (AudioManager.Instance != null)
@@ -120,6 +105,8 @@ public class BombController : MonoBehaviour
             FreezePhysicsOnExplode();
             StartExplosionSequence();
         }
+
+        GameManager.Instance?.OnBombTouched();
     }
 
     private void FreezePhysicsOnExplode()
@@ -161,19 +148,13 @@ public class BombController : MonoBehaviour
         int gen = generation;
         yield return ShakeCoroutine();          // 1) shake
         yield return FlashCoroutineFinal();     // 2) flash blanc
-        ResetBomb();                            // 3) reset
+        yield return new WaitForSeconds(0.2f);
+        if (gen != generation) yield break;
 
-        // Pooling (Part 2, Task 1) : une bombe explosive RENTRE AU POOL après son flash
-        // (au lieu de rester figée dans la scène jusqu'au timeout de 10 s).
-        if (gen == generation)
-        {
-            var po = GetComponent<PooledObject>();
-            if (po != null)
-            {
-                returnAt = Time.time + 0.2f;
-                returnDelay = 0.2f;
-            }
-        }
+        if (TryGetComponent(out PooledObject pooled))
+            pooled.ReturnToPool();
+        else
+            ResetBomb();
     }
 
     private IEnumerator ShakeCoroutine()

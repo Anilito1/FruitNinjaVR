@@ -41,11 +41,9 @@ public class FruitSpawner : MonoBehaviour
     public float[] patternProbabilities = { 0.4f, 0.4f, 0.2f };
     public float simultaneousSpawnDelay = 0.1f;
 
-    private List<GameObject> activeFruits = new List<GameObject>();
     private Dictionary<int, List<GameObject>> activeFruitsByLine = new Dictionary<int, List<GameObject>>();
     private bool[] spawnPointOccupied;
     private Coroutine spawnCoroutine;
-    private Coroutine cleanupCoroutine;
 
     // Pooling (Part 2, Task 1) : génération des coroutines de gravité custom.
     // Une instance rendue au pool ne doit plus recevoir l'AddForce de son usage précédent.
@@ -55,6 +53,8 @@ public class FruitSpawner : MonoBehaviour
     {
         InitializeSpawner();
         WarmPools();
+        if (PoolManager.Instance != null)
+            PoolManager.Instance.Returned += RemoveFruitFromLine;
     }
 
     // Préchauffe un pool par prefab (fruits ordinaires, bonus, bombes).
@@ -84,20 +84,10 @@ public class FruitSpawner : MonoBehaviour
         }
     }
 
-    void Update()
+    void OnDestroy()
     {
-        // Synchroniser avec le GameManager
-        if (GameManager.Instance != null)
-        {
-            if (!GameManager.Instance.IsGameRunning() && spawnCoroutine != null)
-            {
-                StopSpawning();
-            }
-            else if (GameManager.Instance.IsGameRunning() && spawnCoroutine == null)
-            {
-                StartSpawnSystem();
-            }
-        }
+        if (PoolManager.Instance != null)
+            PoolManager.Instance.Returned -= RemoveFruitFromLine;
     }
 
     void InitializeFruitLines()
@@ -129,75 +119,28 @@ public class FruitSpawner : MonoBehaviour
 
     public void StartSpawnSystem()
     {
-        // NOUVEAU : Nettoyer les fruits restants avant de redémarrer
-        CleanupAllFruits();
-        
-        if (spawnCoroutine != null)
-            StopCoroutine(spawnCoroutine);
-        
-        spawnCoroutine = StartCoroutine(SpawnSystemRoutine());
-        
-        if (cleanupCoroutine != null)
-            StopCoroutine(cleanupCoroutine);
-        cleanupCoroutine = StartCoroutine(CleanupFallenFruitsRoutine());
-        
-        Debug.Log("🎮 Fruit spawning system STARTED");
+        if (spawnCoroutine != null) return;
+        var pools = PoolManager.Instance;
+        if (pools == null) return;
+        pools.ReturnAllActive();
+        pools.StartCleanup(destroyYLevel, transform.position);
+        spawnCoroutine = StartCoroutine(SpawnLoop());
     }
 
-    // NOUVEAU : Méthode pour nettoyer tous les fruits existants
-    private void CleanupAllFruits()
-    {
-        // Nettoyer la liste activeFruits : retour au pool (Part 2) ou destruction (fallback)
-        gravityGeneration++; // stoppe les coroutines de gravité des instances en vol
-        for (int i = activeFruits.Count - 1; i >= 0; i--)
-        {
-            if (activeFruits[i] != null)
-            {
-                RetireFruit(activeFruits[i]);
-            }
-        }
-        activeFruits.Clear();
-        
-        // Nettoyer les fruits par ligne
-        foreach (var line in activeFruitsByLine)
-        {
-            line.Value.Clear();
-        }
-        
-        // Réinitialiser les spawn points occupés
-        if (spawnPointOccupied != null)
-        {
-            for (int i = 0; i < spawnPointOccupied.Length; i++)
-            {
-                spawnPointOccupied[i] = false;
-            }
-        }
-        
-        Debug.Log("🧹 All fruits cleaned up for restart");
-    }
-
-    IEnumerator SpawnSystemRoutine()
+    IEnumerator SpawnLoop()
     {
         yield return new WaitForSeconds(2f);
-
         while (GameManager.Instance != null && GameManager.Instance.IsGameRunning())
         {
             yield return new WaitForSeconds(Random.Range(minSpawnInterval, maxSpawnInterval));
-            
-            if (GameManager.Instance == null || !GameManager.Instance.IsGameRunning())
-                yield break;
-            
+            if (!GameManager.Instance.IsGameRunning()) break;
+            if (PoolManager.Instance == null || !PoolManager.Instance.CanSpawn) continue;
+
             int spawnCount = GetRandomSpawnCount();
-            
-            if (spawnCount == 1)
-            {
-                SpawnSingleFruit();
-            }
-            else
-            {
-                yield return StartCoroutine(SpawnMultipleFruits(spawnCount));
-            }
+            if (spawnCount == 1) SpawnSingleFruit();
+            else yield return SpawnMultipleFruits(spawnCount);
         }
+        spawnCoroutine = null;
     }
 
     int GetRandomSpawnCount()
@@ -232,7 +175,7 @@ public class FruitSpawner : MonoBehaviour
         {
             foreach (int spawnIndex in availablePoints)
             {
-                if (count <= 0) break;
+                if (count <= 0 || !PoolManager.Instance.CanSpawn) break;
                 
                 StartCoroutine(SpawnFruitAtPoint(spawnIndex));
                 count--;
@@ -250,6 +193,12 @@ public class FruitSpawner : MonoBehaviour
         spawnPointOccupied[spawnIndex] = true;
         yield return new WaitForSeconds(0.05f);
 
+        if (PoolManager.Instance == null || !PoolManager.Instance.CanSpawn)
+        {
+            spawnPointOccupied[spawnIndex] = false;
+            yield break;
+        }
+
         GameObject fruitPrefab = ChooseFruitOrBomb();
         
         if (fruitPrefab == null)
@@ -260,15 +209,12 @@ public class FruitSpawner : MonoBehaviour
 
         Transform spawnPoint = spawnPoints[spawnIndex];
         // Pooling (Part 2, Task 1) : réutilisation d'une instance réinitialisée au lieu d'Instantiate.
-        GameObject fruit = PoolManager.Instance != null
-            ? PoolManager.Instance.Spawn(fruitPrefab, spawnPoint.position, GetRandomRotation())
-            : Instantiate(fruitPrefab, spawnPoint.position, GetRandomRotation());
-        
+        GameObject fruit = PoolManager.Instance.Spawn(fruitPrefab, spawnPoint.position, GetRandomRotation());
+
         if (fruit != null)
         {
             EnsureFruitComponents(fruit);
             
-            activeFruits.Add(fruit);
             
             int lineKey = GetLineKey(spawnPoint.position);
             if (!activeFruitsByLine.ContainsKey(lineKey))
@@ -281,35 +227,6 @@ public class FruitSpawner : MonoBehaviour
         }
         
         StartCoroutine(ReleaseSpawnPoint(spawnIndex, 1f));
-
-        if (fruit != null)
-        {
-            // Filet de sécurité (10 s) : retour au pool au lieu de Destroy(fruit, 10f).
-            // Réarmé à chaque réactivation, caduc si l'instance est rendue avant.
-            var lt = fruit.GetComponent<PooledLifetime>();
-            if (lt == null)
-            {
-                lt = fruit.AddComponent<PooledLifetime>();
-                lt.seconds = 10f;
-            }
-        }
-    }
-
-    // Retour au pool d'une instance (ou destruction si elle n'est pas poolée).
-    void RetireFruit(GameObject fruit)
-    {
-        var po = fruit.GetComponent<PooledObject>();
-        if (po != null) po.ReturnToPool();
-        else Destroy(fruit);
-    }
-
-    // Appelée par le Slicer quand le fruit vient d'être découpé : il ne doit plus
-    // être compté comme « raté » par le nettoyage, ni recevoir de gravité custom.
-    public void NotifySliced(GameObject fruit)
-    {
-        if (fruit == null) return;
-        activeFruits.Remove(fruit);
-        RemoveFruitFromLine(fruit);
     }
 
     void EnsureFruitComponents(GameObject fruit)
@@ -444,18 +361,18 @@ public class FruitSpawner : MonoBehaviour
     IEnumerator ApplyCustomGravity(Rigidbody rb, int gen)
     {
         if (rb == null) yield break;
+        var pooled = rb.GetComponent<PooledObject>();
+        int activation = pooled.UseGeneration;
+        var nextPhysicsUpdate = new WaitForFixedUpdate();
 
-        while (rb != null && gen == gravityGeneration &&
-               (GameManager.Instance == null || GameManager.Instance.IsGameRunning()))
+        while (rb != null && gen == gravityGeneration && pooled.InUse &&
+               pooled.UseGeneration == activation && GameManager.Instance.IsGameRunning())
         {
-            // Instance rendue au pool : ne plus la pousser (elle sera réarmée au prochain spawn).
-            var po = rb.GetComponent<PooledObject>();
-            if (po != null && !po.InUse) yield break;
             if (rb.useGravity)
             {
                 rb.AddForce(Physics.gravity * (gravityScale - 1f), ForceMode.Acceleration);
             }
-            yield return new WaitForFixedUpdate();
+            yield return nextPhysicsUpdate;
         }
     }
 
@@ -525,43 +442,6 @@ public class FruitSpawner : MonoBehaviour
             spawnPointOccupied[index] = false;
     }
 
-    IEnumerator CleanupFallenFruitsRoutine()
-    {
-        while (GameManager.Instance == null || GameManager.Instance.IsGameRunning())
-        {
-            yield return new WaitForSeconds(1f);
-            CleanupFallenFruitsOnly();
-        }
-    }
-
-    void CleanupFallenFruitsOnly()
-    {
-        for (int i = activeFruits.Count - 1; i >= 0; i--)
-        {
-            if (activeFruits[i] == null)
-            {
-                activeFruits.RemoveAt(i);
-                continue;
-            }
-            
-            if (activeFruits[i].transform.position.y < destroyYLevel)
-            {
-                if (!IsBomb(activeFruits[i]))
-                {
-                    FruitController fruitController = activeFruits[i].GetComponent<FruitController>();
-                    if (fruitController != null && GameManager.Instance != null)
-                    {
-                        GameManager.Instance.OnFruitMissed(activeFruits[i]);
-                    }
-                }
-                
-                RemoveFruitFromLine(activeFruits[i]);
-                RetireFruit(activeFruits[i]);
-                activeFruits.RemoveAt(i);
-            }
-        }
-    }
-
     void RemoveFruitFromLine(GameObject fruit)
     {
         foreach (var line in activeFruitsByLine)
@@ -576,18 +456,11 @@ public class FruitSpawner : MonoBehaviour
 
     public void StopSpawning()
     {
-        if (spawnCoroutine != null)
-        {
-            StopCoroutine(spawnCoroutine);
-            spawnCoroutine = null;
-        }
-        if (cleanupCoroutine != null)
-        {
-            StopCoroutine(cleanupCoroutine);
-            cleanupCoroutine = null;
-        }
-        
-        Debug.Log("🛑 Fruit spawning STOPPED");
+        StopAllCoroutines();
+        spawnCoroutine = null;
+        gravityGeneration++;
+        if (spawnPointOccupied != null) System.Array.Clear(spawnPointOccupied, 0, spawnPointOccupied.Length);
+        PoolManager.Instance?.StopCleanup();
     }
 
     void OnDrawGizmos()
