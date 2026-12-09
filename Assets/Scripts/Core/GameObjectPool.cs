@@ -28,6 +28,17 @@ public class GameObjectPool : MonoBehaviour
     readonly Stack<GameObject> idle = new Stack<GameObject>();
     Transform idleRoot;
 
+    // Tampons réutilisés par ResetInstance : la surcharge List de GetComponentsInChildren
+    // n'alloue pas, alors que la surcharge tableau en allouait 4 par Get (288 o par morceau).
+    // On relit les composants à chaque Get plutôt qu'à la création, parce que le Slicer
+    // ajoute des colliders et un Rigidbody aux morceaux après leur première sortie.
+    static readonly List<Rigidbody> bodies = new List<Rigidbody>();
+    static readonly List<Collider> colliders = new List<Collider>();
+    static readonly List<Renderer> renderers = new List<Renderer>();
+    static readonly List<ParticleSystem> particles = new List<ParticleSystem>();
+    readonly List<bool> prefabColliderEnabled = new List<bool>();
+    bool prefabCollidersRead;
+
     public string PoolName => prefab != null ? prefab.name : name;
     public int Created { get; private set; }   // Instantiate effectués par ce pool
     public int Reused { get; private set; }    // Get servis depuis le stock
@@ -54,6 +65,7 @@ public class GameObjectPool : MonoBehaviour
             foreach (Transform child in idleRoot) if (child != null) Destroy(child.gameObject);
         idle.Clear();
         Created = 0; Reused = 0; Returned = 0; PeakInUse = 0;
+        prefabCollidersRead = false;
         prefab = source;
         initialStock = Mathf.Max(0, stock);
         maxSize = cap;
@@ -117,7 +129,8 @@ public class GameObjectPool : MonoBehaviour
         t.SetPositionAndRotation(position, rotation);
         t.localScale = prefab.transform.localScale;
 
-        foreach (var rb in go.GetComponentsInChildren<Rigidbody>(true))
+        go.GetComponentsInChildren(true, bodies);
+        foreach (var rb in bodies)
         {
             rb.linearVelocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
@@ -128,19 +141,33 @@ public class GameObjectPool : MonoBehaviour
         }
         // Colliders : présents sur le prefab -> état restauré depuis le prefab ;
         // ajoutés en jeu (morceaux) -> laissés tels quels, le jeu les reconfigure.
-        var prefabCols = prefab.GetComponentsInChildren<Collider>(true);
-        if (prefabCols.Length > 0)
+        ReadPrefabColliders();
+        if (prefabColliderEnabled.Count > 0)
         {
-            var cols = go.GetComponentsInChildren<Collider>(true);
-            for (int i = 0; i < cols.Length && i < prefabCols.Length; i++)
-                cols[i].enabled = prefabCols[i].enabled;
+            go.GetComponentsInChildren(true, colliders);
+            for (int i = 0; i < colliders.Count && i < prefabColliderEnabled.Count; i++)
+                colliders[i].enabled = prefabColliderEnabled[i];
         }
-        foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+        go.GetComponentsInChildren(true, renderers);
+        foreach (var r in renderers)
             r.enabled = true;
-        foreach (var ps in go.GetComponentsInChildren<ParticleSystem>(true))
+        go.GetComponentsInChildren(true, particles);
+        foreach (var ps in particles)
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        bodies.Clear(); colliders.Clear(); renderers.Clear(); particles.Clear();
 
         go.SetActive(true); // déclenche OnEnable des composants de jeu (reset de leurs données)
+    }
+
+    // État des colliders du prefab, lu une fois par prefab source.
+    void ReadPrefabColliders()
+    {
+        if (prefabCollidersRead) return;
+        prefabCollidersRead = true;
+        prefabColliderEnabled.Clear();
+        prefab.GetComponentsInChildren(true, colliders);
+        foreach (var c in colliders) prefabColliderEnabled.Add(c.enabled);
+        colliders.Clear();
     }
 
     // Retour au stock : désactivation seulement (la réinitialisation aura lieu au prochain Get).
