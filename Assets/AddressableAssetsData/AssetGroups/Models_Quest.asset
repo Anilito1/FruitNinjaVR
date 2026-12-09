@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Models_Quest
+  m_EditorClassIdentifier: 
+  m_GroupName: Models_Quest
+  m_GUID: 32c79281ee6cb86f68bcd79d589a0ab4
+  m_SerializeEntries:
+  - m_GUID: 2931f1c7136bb88edb12b005e29e0831
+    m_Address: Avatar
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Quest
+    - model
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b820c7f6a2c17194c841a3ddf8b25da1
+    m_Address: Bomb
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Quest
+    - model
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f3ae68923b91dba4eb8dadd1d7632b4f
+    m_Address: Dojo
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Quest
+    - model
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 16f536d1221794848b7e897f2e614d0d, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 2d781b3d3ff0e6fb7b00f87989288a85, type: 2}
+    - {fileID: 11400000, guid: f547c5e28ed73d580b23670f3ef5748a, type: 2}

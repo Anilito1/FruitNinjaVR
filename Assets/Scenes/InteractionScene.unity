@@ -7793,6 +7793,7 @@ GameObject:
   - component: {fileID: 8739319084240426217}
   - component: {fileID: 8739319084240426216}
   - component: {fileID: 8739319084240426215}
+  - component: {fileID: 8739319084240426219}
   m_Layer: 0
   m_Name: PlayerAvatar
   m_TagString: Untagged
@@ -8404,6 +8405,7 @@ GameObject:
   - component: {fileID: 7733766427036300158}
   - component: {fileID: 7733766427036300157}
   - component: {fileID: 7733766427036300156}
+  - component: {fileID: 7733766427036300161}
   m_Layer: 8
   m_Name: GhostAvatar
   m_TagString: Untagged
@@ -10725,6 +10727,21 @@ MonoBehaviour:
   - m_Rig: {fileID: 628721124}
     m_Active: 1
   m_Effectors: []
+--- !u!114 &7733766427036300161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3960959779934483387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b8e0ed1a1362860b8cf9469e9c0078b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  key: Avatar
+  instantiate: 0
+  copyMaterials: 0
 --- !u!1 &7774029867591327628
 GameObject:
   m_ObjectHideFlags: 0
@@ -10765,8 +10782,6 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: c53ba99117f39cfce9f1925b3939cf23, type: 2}
-  - {fileID: 2100000, guid: c53ba99117f39cfce9f1925b3939cf23, type: 2}
-  - {fileID: 2100000, guid: c53ba99117f39cfce9f1925b3939cf23, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -10791,7 +10806,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 4698152120088058464, guid: 36078ab0369161e49a29d349ae3e0739, type: 3}
+  m_Mesh: {fileID: 4300000, guid: a573b904f0cfd9bca851c8b82477f3da, type: 2}
   m_Bones:
   - {fileID: 6023444433163207770}
   - {fileID: 6661808114781982668}
@@ -11469,6 +11484,21 @@ MonoBehaviour:
   - m_Rig: {fileID: 1791543084}
     m_Active: 1
   m_Effectors: []
+--- !u!114 &8739319084240426219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2658161853967684646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b8e0ed1a1362860b8cf9469e9c0078b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  key: Avatar
+  instantiate: 0
+  copyMaterials: 1
 --- !u!4 &8787812631956060658
 Transform:
   m_ObjectHideFlags: 0
@@ -11508,8 +11538,6 @@ SkinnedMeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: c09b4454b717bf5f3824955369e3596e, type: 2}
-  - {fileID: 2100000, guid: c09b4454b717bf5f3824955369e3596e, type: 2}
-  - {fileID: 2100000, guid: c09b4454b717bf5f3824955369e3596e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -11534,7 +11562,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 4698152120088058464, guid: 36078ab0369161e49a29d349ae3e0739, type: 3}
+  m_Mesh: {fileID: 4300000, guid: a573b904f0cfd9bca851c8b82477f3da, type: 2}
   m_Bones:
   - {fileID: 4723155864651375559}
   - {fileID: 5650021777729087569}

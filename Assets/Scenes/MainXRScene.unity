@@ -591,14 +591,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aacbd1ff464943c488e28ab53d6a68ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  capMaterial: {fileID: 2100000, guid: 320697e0aa53c08438f601d396ababf9, type: 2}
-  enableDebug: 0
-  debugLogCapColor: 0
-  gizmoNormalScale: 0.25
   sliceForce: 0.3
   sliceTorque: 0.1
   slicedMass: 0.5
-  enableSliceSounds: 1
   epsilon: 0.00001
   dissolveMaterial: {fileID: 2100000, guid: 1055ed5074944c428d8c77165996ca28, type: 2}
   dissolveStrategy: 0
@@ -761,11 +756,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a532f9e3cce770b4da950ffe8d8c6487, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  fruitJuicePCVRFallback: {fileID: 3683233866336331247, guid: f233d4ec7d0af9e418c957680581013f, type: 3}
-  bombExplosionPCVRFallback: {fileID: 5942745558234317947, guid: 48c3761b8e26a3a479b091223104700a, type: 3}
   fruitJuiceQuestFallback: {fileID: 1765816334160485408, guid: d43dd0724416e8d4b9c111cf822edd95, type: 3}
   bombExplosionQuestFallback: {fileID: 6315956822508906801, guid: c80987e27d3020d44b1d2e8f1050062c, type: 3}
-  katanaFallback: {fileID: 4688801791591194213, guid: 7d8d4bace21b21c4c8787964d7a4c799, type: 3}
+  katanaFallback: {fileID: 6480511717826262441, guid: bb155b4bc10645d4381f580d623087a4, type: 3}
 --- !u!4 &1706966634
 Transform:
   m_ObjectHideFlags: 0

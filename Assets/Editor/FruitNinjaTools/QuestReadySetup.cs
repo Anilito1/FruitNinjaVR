@@ -100,7 +100,8 @@ namespace FruitNinjaTools
         }
 
         // Réglages d'import du modèle Quest alignés sur l'original. Décor et bombe : pas de rig,
-        // donc pas d'Animator inutile. Le modèle Quest de l'avatar ne sert que de mesh.
+        // donc pas d'Animator inutile. Avatar : rig générique sans Avatar, juste assez pour garder
+        // le SkinnedMeshRenderer (sans rig, Unity l'importe en mesh statique) ; il ne sert que de mesh.
         static void MatchImport(string pcvr, string quest, bool noRigOnOriginal)
         {
             var src = (ModelImporter)AssetImporter.GetAtPath(pcvr);
@@ -123,7 +124,8 @@ namespace FruitNinjaTools
             dst.importCameras = false;
             dst.importLights = false;
             dst.importAnimation = false;
-            dst.animationType = ModelImporterAnimationType.None;
+            dst.animationType = noRigOnOriginal ? ModelImporterAnimationType.None : ModelImporterAnimationType.Generic;
+            dst.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
             dst.SaveAndReimport();
         }
 
