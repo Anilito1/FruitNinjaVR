@@ -1,6 +1,7 @@
-// Mise en place d'Addressables (Part 2, Task 3) : settings, groupes FX_PCVR / FX_Quest,
-// adresses et labels (type + plateforme). Le groupe de chaque plateforme n'est inclus que dans
-// SON build (IncludeInBuild piloté par SetPlatform avant chaque build de contenu).
+// Mise en place d'Addressables (Part 2, Task 3) : settings, groupes FX_PCVR / FX_Quest et
+// Models_PCVR / Models_Quest (variantes du dojo, de la bombe et de l'avatar), adresses et labels
+// (type + plateforme). Les groupes de chaque plateforme (suffixe _PCVR ou _Quest) ne sont inclus
+// que dans SON build (IncludeInBuild piloté par SetPlatform avant chaque build de contenu).
 // Lancement : Unity.exe -batchmode -projectPath . -executeMethod FruitNinjaTools.AddressablesSetup.Run -quit
 using System.Collections.Generic;
 using System.Linq;
@@ -23,6 +24,12 @@ namespace FruitNinjaTools
             ("Assets/FX/Prefabs/FX_FruitJuice_Quest.prefab",    "FX_Quest", "FX_FruitJuice",     "fx"),
             ("Assets/FX/Prefabs/FX_BombExplosion_Quest.prefab", "FX_Quest", "FX_BombExplosion",  "fx"),
             ("Assets/Prefabs/Katanas/Katana_Quest.prefab",      "FX_Quest", "Katana",            "katana"),
+            (QuestReadySetup.DojoPCVR,    "Models_PCVR",  AssetLoader.DojoKey,   "model"),
+            (QuestReadySetup.BombPCVR,    "Models_PCVR",  AssetLoader.BombKey,   "model"),
+            (QuestReadySetup.AvatarPCVR,  "Models_PCVR",  AssetLoader.AvatarKey, "model"),
+            (QuestReadySetup.DojoQuest,   "Models_Quest", AssetLoader.DojoKey,   "model"),
+            (QuestReadySetup.BombQuest,   "Models_Quest", AssetLoader.BombKey,   "model"),
+            (QuestReadySetup.AvatarQuest, "Models_Quest", AssetLoader.AvatarKey, "model"),
         };
 
         [MenuItem("Tools/Fruit Ninja/Configurer Addressables (Part 2)")]
@@ -39,8 +46,8 @@ namespace FruitNinjaTools
                 "{UnityEngine.AddressableAssets.Addressables.RuntimePath}/Quest");
             settings.profileSettings.SetValue(settings.activeProfileId, "Remote.BuildPath", "ServerData/Quest");
 
-            var pc = EnsureGroup(settings, "FX_PCVR", pcProfile);
-            var quest = EnsureGroup(settings, "FX_Quest", questProfile);
+            var groups = Entries.Select(e => e.group).Distinct().ToDictionary(g => g,
+                g => EnsureGroup(settings, g, g.EndsWith("_PCVR") ? pcProfile : questProfile));
 
             foreach (var e in Entries)
             {
@@ -51,7 +58,7 @@ namespace FruitNinjaTools
                     EditorApplication.Exit(1);
                     return;
                 }
-                var group = e.group == "FX_PCVR" ? pc : quest;
+                var group = groups[e.group];
                 var entry = settings.CreateOrMoveEntry(guid, group);
                 entry.address = e.address;
                 entry.SetLabel(e.label, true, true);
@@ -70,7 +77,7 @@ namespace FruitNinjaTools
             foreach (var e in Entries)
             {
                 string guid = AssetDatabase.AssetPathToGUID(e.path);
-                var group = e.group == "FX_PCVR" ? pc : quest;
+                var group = groups[e.group];
                 var entry = settings.FindAssetEntry(guid);
                 if (entry == null || entry.parentGroup != group)
                 {
@@ -95,7 +102,7 @@ namespace FruitNinjaTools
         }
 
         // Label de plateforme lu par AssetLoader (même adresse dans les deux groupes).
-        static string PlatformLabel(string group) => group == "FX_PCVR" ? AssetLoader.PcvrLabel : AssetLoader.QuestLabel;
+        static string PlatformLabel(string group) => group.EndsWith("_PCVR") ? AssetLoader.PcvrLabel : AssetLoader.QuestLabel;
 
         // Active le profil et l'inclusion des groupes pour une plateforme ("PCVR" ou "Quest").
         // À appeler AVANT AddressableAssetSettings.BuildPlayerContent et le build du joueur.
@@ -109,8 +116,8 @@ namespace FruitNinjaTools
             {
                 var schema = g.GetSchema<BundledAssetGroupSchema>();
                 if (schema == null) continue;
-                if (g.name == "FX_PCVR") schema.IncludeInBuild = platform == "PCVR";
-                else if (g.name == "FX_Quest") schema.IncludeInBuild = platform == "Quest";
+                if (g.name.EndsWith("_PCVR")) schema.IncludeInBuild = platform == "PCVR";
+                else if (g.name.EndsWith("_Quest")) schema.IncludeInBuild = platform == "Quest";
             }
             EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssets();

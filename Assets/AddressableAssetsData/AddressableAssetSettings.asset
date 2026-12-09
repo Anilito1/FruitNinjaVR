@@ -64,7 +64,9 @@ MonoBehaviour:
   m_GroupAssets:
   - {fileID: 11400000, guid: 25ad10c55f1dc38408205de50fc0fc84, type: 2}
   - {fileID: 11400000, guid: c87f5e08de3eeb14e9d04054a93caaf3, type: 2}
+  - {fileID: 11400000, guid: b8943090f050bc1c0af17f8bea22bdc9, type: 2}
   - {fileID: 11400000, guid: d63c1d91886e8634fb952d7fe62c58e9, type: 2}
+  - {fileID: 11400000, guid: 599ed8d5ee5588af4b8e6a2f956c8b2b, type: 2}
   m_BuildSettings:
     m_LogResourceManagerExceptions: 1
     m_BundleBuildPath: Temp/com.unity.addressables/AssetBundles
@@ -136,6 +138,7 @@ MonoBehaviour:
     - PCVR
     - katana
     - Quest
+    - model
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: f7aaece6fbe6cd048b029ba3f3ee7151, type: 2}
@@ -148,4 +151,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4fd46f90a838dee48bf01d9af56d0706, type: 2}
   - {fileID: 11400000, guid: f89e3b3088297a646ba632a6a8de7b8e, type: 2}
   - {fileID: 11400000, guid: 7f38d7ef5a1a483459141f2e56017a87, type: 2}
-  m_ActiveProfileId: f679db52b2d4ecb419439c37542bd179
+  m_ActiveProfileId: 51c7f7abad2536648b683da0d16de445

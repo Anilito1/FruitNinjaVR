@@ -15,6 +15,7 @@ using System.Text;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.Build;
+using UnityEditor.Build.Content;
 using UnityEditor.Build.Reporting;
 using UnityEditor.XR.Management;
 using UnityEngine;
@@ -109,14 +110,59 @@ namespace FruitNinjaTools
                          .OrderByDescending(x => x.size).Take(25))
                 sb.AppendLine($"  {a.size,10}  {a.path}");
 
+            var player = report.packedAssets.SelectMany(p => p.contents).ToList();
+            sb.AppendLine("\nTaille par type (données du joueur, octets) :");
+            foreach (var t in player.GroupBy(c => c.type.Name).Select(g => (type: g.Key, size: g.Sum(c => (long)c.packedSize)))
+                         .OrderByDescending(x => x.size).Take(12))
+                sb.AppendLine($"  {t.size,10}  {t.type}");
+
+            var bundled = ContentAssets(content, target);
+            sb.AppendLine($"\nAssets du contenu Addressables {content} : {bundled.Count} (liste dans Logs/build-{target}-assets.tsv)");
+            if (target == BuildTarget.Android)
+            {
+                // Le squelette humanoïde (Avatar) d'Armature.fbx est commun aux deux variantes de l'avatar.
+                var pcvr = player.Where(c => c.type != typeof(Avatar)).Select(c => c.sourceAssetPath)
+                    .Concat(bundled).Where(IsPcvrOnly).Distinct().ToList();
+                sb.AppendLine(pcvr.Count == 0 ? "Contenu PCVR dans l'APK : aucun" : "Contenu PCVR dans l'APK : " + string.Join(", ", pcvr));
+            }
+
             foreach (var step in report.steps)
                 foreach (var m in step.messages.Where(m => m.type == LogType.Error || m.type == LogType.Exception))
                     sb.AppendLine($"ERREUR [{step.name}] {m.content}");
 
             Directory.CreateDirectory("Logs");
             File.WriteAllText($"Logs/build-{target}.txt", sb.ToString(), new UTF8Encoding(false));
+            File.WriteAllLines($"Logs/build-{target}-assets.tsv",
+                player.Select(c => $"joueur\t{c.packedSize}\t{c.type.Name}\t{c.sourceAssetPath}")
+                      .Concat(bundled.Select(b => $"addressables\t\t\t{b}")), new UTF8Encoding(false));
             Debug.Log("[BuildTools]\n" + sb);
             if (Application.isBatchMode && s.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+        }
+
+        // Assets PCVR seulement : variantes *_PCVR et modèles détaillés d'origine.
+        static readonly string[] PcvrOnly =
+        {
+            "_PCVR", "Assets/Models/Environment/dojo mockup.fbx", "Assets/Models/Bomb/Bomb.fbx",
+            "Assets/FruitNinja/Avatar/Models/Armature.fbx", "Assets/Models/Katana/Katana.fbx",
+        };
+
+        internal static bool IsPcvrOnly(string path) => PcvrOnly.Any(path.Contains);
+
+        // Assets réellement embarqués par le contenu Addressables de la plateforme : dépendances
+        // « joueur » des entrées, comme au build des bundles (une variante de prefab n'emporte que
+        // ses références effectives, pas celles qu'elle surcharge dans sa base).
+        static List<string> ContentAssets(string content, BuildTarget target)
+        {
+            var paths = new HashSet<string>();
+            foreach (var g in AddressableAssetSettingsDefaultObject.Settings.groups.Where(g => g != null && g.name.EndsWith("_" + content)))
+                foreach (var e in g.entries)
+                {
+                    var ids = ContentBuildInterface.GetPlayerObjectIdentifiersInAsset(new GUID(e.guid), target);
+                    foreach (var d in ContentBuildInterface.GetPlayerDependenciesForObjects(ids, target, null))
+                        paths.Add(AssetDatabase.GUIDToAssetPath(d.guid.ToString()));
+                    paths.Add(e.AssetPath);
+                }
+            return paths.Where(p => p.StartsWith("Assets/")).OrderBy(p => p).ToList();
         }
 
         // Dossier de sortie : -buildOutput <dossier> (hors dépôt), sinon Builds/ (ignoré par git).
@@ -163,7 +209,10 @@ namespace FruitNinjaTools
             sb.AppendLine($"Produit : {PlayerSettings.companyName} / {PlayerSettings.productName} {PlayerSettings.bundleVersion}, id {PlayerSettings.GetApplicationIdentifier(named)}");
             sb.AppendLine($"Scripting backend : {PlayerSettings.GetScriptingBackend(named)} ; stripping : {PlayerSettings.GetManagedStrippingLevel(named)} ; API .NET : {PlayerSettings.GetApiCompatibilityLevel(named)}");
             sb.AppendLine($"Graphics APIs : {string.Join(", ", PlayerSettings.GetGraphicsAPIs(target))} (auto : {PlayerSettings.GetUseDefaultGraphicsAPIs(target)}) ; espace couleur : {PlayerSettings.colorSpace}");
-            sb.AppendLine($"Qualité active : {QualitySettings.names[QualitySettings.GetQualityLevel()]} ; RP : {QualitySettings.renderPipeline?.name ?? UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline?.name}");
+            // Niveaux de qualité inclus pour la plateforme (pas celui de l'éditeur) et leurs RP assets.
+            QualitySettings.GetRenderPipelineAssetsForPlatform<UnityEngine.Rendering.RenderPipelineAsset>(group.ToString(), out var pipelines);
+            var levels = QualitySettings.GetActiveQualityLevelsForPlatform(group.ToString()).Select(i => QualitySettings.names[i]);
+            sb.AppendLine($"Qualité de la plateforme : {string.Join(", ", levels)} ; RP : {string.Join(", ", pipelines.Select(p => p != null ? p.name : UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline?.name))}");
             if (target == BuildTarget.Android)
             {
                 sb.AppendLine($"Android : min API {PlayerSettings.Android.minSdkVersion}, cible {PlayerSettings.Android.targetSdkVersion}, archi {PlayerSettings.Android.targetArchitectures}, installation {PlayerSettings.Android.preferredInstallLocation}");
