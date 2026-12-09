@@ -1,6 +1,5 @@
 using UnityEngine;
 using System.Collections;
-using System.Linq;
 using UnityEngine.InputSystem;
 
 public class BombController : MonoBehaviour
@@ -17,7 +16,7 @@ public class BombController : MonoBehaviour
     public float shakeFrequency = 12f;
 
     [Header("Explosion Settings")]
-    [Tooltip("Peut être nul sur un clone : sera créé dynamiquement.")]
+    [Tooltip("Quad de flash propre à cette bombe. Vide : quad partagé par toutes les bombes, créé à la première explosion.")]
     public GameObject eclipseQuad;
     [Tooltip("Durée du fade out du flash")]
     public float eclipseFadeOutDuration = 0.5f;
@@ -26,9 +25,6 @@ public class BombController : MonoBehaviour
     public AudioClip touchSound;
     public AudioClip explosionSound;
 
-    [Header("Debug")]
-    public bool debugLogs = true;
-
     private int hitCount = 0;
     private bool isExploding = false;
     private Vector3 originalPosition;
@@ -36,11 +32,29 @@ public class BombController : MonoBehaviour
     private int generation; // pooling : invalide la séquence d'explosion d'un usage précédent
     private int lastHitFrame = -1;
 
-    // Mat/renderer internes du flash
-    private Material _flashMat;
-    private MeshRenderer _flashRenderer;
+    // Attentes fixes en cache (une instance par durée, partagée par toutes les bombes).
+    private static readonly WaitForSeconds WaitBeforeFlash = new WaitForSeconds(0.3f);
+    private static readonly WaitForSeconds WaitFlashHold = new WaitForSeconds(0.1f);
+    private static readonly WaitForSeconds WaitAfterFlash = new WaitForSeconds(0.05f);
+    private static readonly WaitForSeconds WaitBeforeReturn = new WaitForSeconds(0.2f);
+
+    // B8 : un seul quad de flash et un seul matériau pour toutes les bombes (avant : un quad
+    // plein écran par bombe poolée). La bombe qui flashe en est propriétaire ; si elle est
+    // désactivée pendant le flash (fin de partie, retour au pool), elle le cache dans OnDisable.
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private static readonly int ColorId = Shader.PropertyToID("_Color");
+    private static GameObject sharedFlashQuad;
+    private static Material flashMat;
+    private static GameObject activeFlash;
+    private static BombController flashOwner;
+    private static int liveBombs;
 
     public System.Action OnBombExploded;
+
+    void Awake()
+    {
+        liveBombs++;
+    }
 
     void Start()
     {
@@ -50,21 +64,20 @@ public class BombController : MonoBehaviour
     }
 
     // Pooling (Part 2, Task 1) : réinitialisation complète des données de jeu à la réactivation
-    // (compteur de touches, état d'explosion, flash). La physique est remise à zéro par le pool.
+    // (compteur de touches, état d'explosion). La physique est remise à zéro par le pool.
     void OnEnable()
     {
         generation++;
         hitCount = 0;
         isExploding = false;
         lastHitFrame = -1;
-        if (eclipseQuad != null) eclipseQuad.SetActive(false);
-        if (_flashMat != null) SetMatAlpha(_flashMat, 0f);
     }
 
     void OnDisable()
     {
         generation++;
         StopAllCoroutines();
+        if (flashOwner == this) HideFlash();
     }
 
     void Update()
@@ -79,7 +92,7 @@ public class BombController : MonoBehaviour
         if (isExploding || lastHitFrame == Time.frameCount) return;
         lastHitFrame = Time.frameCount;
         hitCount++;
-        
+
         // Son de touche de bombe
         if (AudioManager.Instance != null)
         {
@@ -87,11 +100,9 @@ public class BombController : MonoBehaviour
         }
         else // Fallback à l'ancien système
         {
-            if (touchSound && audioSource) 
+            if (touchSound && audioSource)
                 audioSource.PlayOneShot(touchSound);
         }
-        
-        if (debugLogs) Debug.Log($"[Bomb] Touch {hitCount}/{touchesToExplode}", this);
 
         // Feedback visuel de la pénalité (Part 1, Task 3) : petite explosion à chaque touche,
         // explosion complète au moment où la bombe explose.
@@ -113,8 +124,7 @@ public class BombController : MonoBehaviour
     {
         if (!freezeOnExplode) return;
 
-        var rb = GetComponent<Rigidbody>();
-        if (rb == null)
+        if (!TryGetComponent(out Rigidbody rb))
         {
             Debug.LogWarning("[Bomb] Pas de Rigidbody sur la bombe, rien à figer.", this);
             return;
@@ -136,7 +146,6 @@ public class BombController : MonoBehaviour
         isExploding = true;
         originalPosition = transform.position;
 
-        if (debugLogs) Debug.Log("[Bomb] Start explosion sequence", this);
         OnBombExploded?.Invoke();
 
         FreezePhysicsOnExplode();
@@ -148,7 +157,7 @@ public class BombController : MonoBehaviour
         int gen = generation;
         yield return ShakeCoroutine();          // 1) shake
         yield return FlashCoroutineFinal();     // 2) flash blanc
-        yield return new WaitForSeconds(0.2f);
+        yield return WaitBeforeReturn;
         if (gen != generation) yield break;
 
         if (TryGetComponent(out PooledObject pooled))
@@ -190,188 +199,146 @@ public class BombController : MonoBehaviour
                 audioSource.PlayOneShot(explosionSound);
         }
 
-        yield return new WaitForSeconds(0.3f);
+        yield return WaitBeforeFlash;
 
-        EnsureFlashQuad(); // quad + material prêts
-
-        if (eclipseQuad != null && _flashRenderer != null && _flashMat != null)
+        GameObject quad = PrepareFlash();
+        if (quad != null)
         {
-            // 1) Apparition instantanée : blanc opaque
-            eclipseQuad.SetActive(true);
-            SetMatAlpha(_flashMat, 1f);
+            // Une seule bombe flashe à la fois : la dernière explosion reprend le quad.
+            if (flashOwner != null && activeFlash != quad) HideFlash();
+            flashOwner = this;
+            activeFlash = quad;
 
-            // Court maintien pour l'effet "bang"
-            yield return new WaitForSeconds(0.1f);
+            // 1) Apparition instantanée : blanc opaque, court maintien pour l'effet "bang"
+            quad.SetActive(true);
+            SetFlashAlpha(1f);
+            yield return WaitFlashHold;
 
-            // 2) Fade out → 0
-            float t = 0f;
+            // 2) Fade out → 0 (interrompu si une autre bombe a repris le flash)
             float fadeOut = Mathf.Max(0.01f, eclipseFadeOutDuration);
-
-            if (debugLogs) Debug.Log($"[Bomb] Starting flash fade out: {fadeOut}s");
-
-            while (t < fadeOut)
+            for (float t = 0f; t < fadeOut && flashOwner == this; t += Time.deltaTime)
             {
-                t += Time.deltaTime;
-                float a = Mathf.Lerp(1f, 0f, t / fadeOut);
-                SetMatAlpha(_flashMat, a);
-                
-                if (debugLogs && t % 0.1f < Time.deltaTime)
-                    Debug.Log($"[Bomb] Flash alpha: {a:F2}");
-                    
+                SetFlashAlpha(Mathf.Lerp(1f, 0f, t / fadeOut));
                 yield return null;
             }
-            SetMatAlpha(_flashMat, 0f);
-
-            eclipseQuad.SetActive(false);
-            if (debugLogs) Debug.Log("[Bomb] Flash completed");
-        }
-        else
-        {
-            if (debugLogs) Debug.LogWarning("[Bomb] Flash quad not properly initialized");
+            if (flashOwner == this) HideFlash();
         }
 
-        yield return new WaitForSeconds(0.05f);
+        yield return WaitAfterFlash;
     }
 
-    // Crée/Configure le quad + matériau (URP ou Built-in), parenté caméra
-    private void EnsureFlashQuad()
+    // Quad (celui de la bombe, sinon le quad partagé) parenté à la caméra, avec le matériau
+    // de flash partagé. Null si aucune caméra ou aucun shader utilisable.
+    private GameObject PrepareFlash()
+    {
+        Camera cam = FindFlashCamera();
+        if (cam == null)
+        {
+            Debug.LogWarning("[Bomb] Aucune caméra trouvée pour le flash.", this);
+            return null;
+        }
+        if (!EnsureFlashMaterial()) return null;
+
+        GameObject quad = eclipseQuad;
+        if (quad == null)
+        {
+            if (sharedFlashQuad == null) sharedFlashQuad = CreateFlashQuad();
+            quad = sharedFlashQuad;
+        }
+
+        quad.transform.SetParent(cam.transform, worldPositionStays: false);
+        quad.transform.localPosition = new Vector3(0f, 0f, 0.3f);
+        quad.transform.localRotation = Quaternion.identity;
+        quad.transform.localScale = new Vector3(2f, 2f, 1f);
+
+        if (!quad.TryGetComponent(out MeshRenderer flashRenderer))
+        {
+            Debug.LogError("[Bomb] Le quad de flash n'a pas de MeshRenderer.", this);
+            return null;
+        }
+        flashRenderer.sharedMaterial = flashMat;
+        return quad;
+    }
+
+    private static Camera FindFlashCamera()
     {
         Camera cam = Camera.main;
-#if UNITY_2022_2_OR_NEWER
-        if (cam == null)
-        {
-            var cams = FindObjectsByType<Camera>(FindObjectsSortMode.None);
-            cam = cams.FirstOrDefault(c => c.isActiveAndEnabled);
-        }
-#else
-        if (cam == null && Camera.allCamerasCount > 0)
-            cam = Camera.allCameras[0];
-#endif
-        if (cam == null)
-        {
-            if (debugLogs) Debug.LogWarning("[Bomb] Aucune caméra trouvée pour le flash.", this);
-            return;
-        }
-
-        if (eclipseQuad == null)
-        {
-            eclipseQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            eclipseQuad.name = "DynamicFlashQuad";
-            var collider = eclipseQuad.GetComponent<Collider>();
-            if (collider != null) 
-            {
-                DestroyImmediate(collider);
-            }
-        }
-
-        eclipseQuad.transform.SetParent(cam.transform, worldPositionStays: false);
-        eclipseQuad.transform.localPosition = new Vector3(0f, 0f, 0.3f);
-        eclipseQuad.transform.localRotation = Quaternion.identity;
-        eclipseQuad.transform.localScale = new Vector3(2f, 2f, 1f);
-
-        _flashRenderer = eclipseQuad.GetComponent<MeshRenderer>();
-        if (_flashRenderer == null)
-        {
-            if (debugLogs) Debug.LogError("[Bomb] Failed to get MeshRenderer from flash quad");
-            return;
-        }
-
-        // Pooling (Part 2) : le quad de flash et son matériau sont réutilisés entre explosions
-        // et entre réutilisations de la bombe (plus de CreatePrimitive + new Material par bombe).
-        bool freshMaterial = false;
-        if (_flashMat == null)
-        {
-            freshMaterial = true;
-            Shader shader = Shader.Find("Universal Render Pipeline/Unlit"); // URP
-            if (shader == null) shader = Shader.Find("Unlit/Transparent");  // Built-in transparent
-            if (shader == null) shader = Shader.Find("Unlit/Color");        // Built-in
-            if (shader == null) shader = Shader.Find("Standard");           // fallback
-
-            if (shader == null)
-            {
-                if (debugLogs) Debug.LogError("[Bomb] No suitable shader found for flash!");
-                return;
-            }
-
-            _flashMat = new Material(shader);
-            if (debugLogs) Debug.Log($"[Bomb] Created flash material with shader: {shader.name}");
-
-            // Couleur BLANCHE (alpha 0 au repos)
-            SetMatColor(_flashMat, new Color(1f, 1f, 1f, 0f));
-
-            // Configuration blending/transparence
-            _flashMat.SetOverrideTag("RenderType", "Transparent");
-            _flashMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            _flashMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            _flashMat.DisableKeyword("_ALPHATEST_ON");
-            _flashMat.EnableKeyword("_ALPHABLEND_ON");
-            _flashMat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-            _flashMat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
-
-            // URP : Transparent + Alpha
-            if (_flashMat.HasProperty("_Surface")) _flashMat.SetFloat("_Surface", 1f);
-            if (_flashMat.HasProperty("_Blend"))   _flashMat.SetFloat("_Blend", 0f);
-            if (_flashMat.HasProperty("_QueueControl")) _flashMat.SetFloat("_QueueControl", 1f);
-
-            // Affichage "au-dessus de tout" si dispo
-            if (_flashMat.HasProperty("_ZWrite")) _flashMat.SetInt("_ZWrite", 0);
-            if (_flashMat.HasProperty("_ZTest"))  _flashMat.SetInt("_ZTest", (int)UnityEngine.Rendering.CompareFunction.Always);
-
-            // S'assurer que la couleur est bien blanche
-            SetMatColor(_flashMat, new Color(1f, 1f, 1f, 0f));
-        }
-
-        if (freshMaterial) _flashRenderer.material = _flashMat; // une seule instanciation de matériau
-        else _flashRenderer.sharedMaterial = _flashMat;
-        eclipseQuad.SetActive(false);
-        
-        if (debugLogs) Debug.Log("[Bomb] Flash quad initialized successfully");
+        if (cam != null) return cam;
+        foreach (var c in FindObjectsByType<Camera>(FindObjectsSortMode.None))
+            if (c.isActiveAndEnabled) return c;
+        return null;
     }
 
-    // Helpers matériaux (gère _BaseColor ou _Color)
-    private static void SetMatColor(Material m, Color c)
+    // Quad sans collider (avant : CreatePrimitive puis DestroyImmediate du collider en jeu).
+    private static GameObject CreateFlashQuad()
     {
-        if (m == null) return;
-        
-        if (m.HasProperty("_BaseColor")) 
-        {
-            m.SetColor("_BaseColor", c);
-        }
-        else if (m.HasProperty("_Color"))     
-        {
-            m.SetColor("_Color", c);
-        }
-        else
-        {
-            Debug.LogWarning("[Bomb] Material has no _BaseColor or _Color property");
-        }
+        var quad = new GameObject("DynamicFlashQuad");
+        quad.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+        quad.AddComponent<MeshRenderer>();
+        quad.SetActive(false);
+        return quad;
     }
 
-    private static void SetMatAlpha(Material m, float a)
+    private static bool EnsureFlashMaterial()
     {
-        if (m == null) return;
-        
-        Color c = Color.white;
-        
-        if (m.HasProperty("_BaseColor")) 
+        if (flashMat != null) return true;
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Unlit"); // URP
+        if (shader == null) shader = Shader.Find("Unlit/Transparent");  // Built-in transparent
+        if (shader == null) shader = Shader.Find("Unlit/Color");        // Built-in
+        if (shader == null) shader = Shader.Find("Standard");           // fallback
+        if (shader == null)
         {
-            c = m.GetColor("_BaseColor");
+            Debug.LogError("[Bomb] No suitable shader found for flash!");
+            return false;
         }
-        else if (m.HasProperty("_Color")) 
-        {
-            c = m.GetColor("_Color");
-        }
-        
-        c.a = a;
-        SetMatColor(m, c);
+
+        flashMat = new Material(shader) { name = "BombFlash" };
+
+        // Configuration blending/transparence
+        flashMat.SetOverrideTag("RenderType", "Transparent");
+        flashMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        flashMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        flashMat.DisableKeyword("_ALPHATEST_ON");
+        flashMat.EnableKeyword("_ALPHABLEND_ON");
+        flashMat.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        flashMat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+
+        // URP : Transparent + Alpha
+        if (flashMat.HasProperty("_Surface")) flashMat.SetFloat("_Surface", 1f);
+        if (flashMat.HasProperty("_Blend"))   flashMat.SetFloat("_Blend", 0f);
+        if (flashMat.HasProperty("_QueueControl")) flashMat.SetFloat("_QueueControl", 1f);
+
+        // Affichage "au-dessus de tout" si dispo
+        if (flashMat.HasProperty("_ZWrite")) flashMat.SetInt("_ZWrite", 0);
+        if (flashMat.HasProperty("_ZTest"))  flashMat.SetInt("_ZTest", (int)UnityEngine.Rendering.CompareFunction.Always);
+
+        // Couleur BLANCHE (alpha 0 au repos)
+        SetFlashAlpha(0f);
+        return true;
+    }
+
+    // Blanc, alpha variable (gère _BaseColor en URP ou _Color en Built-in).
+    private static void SetFlashAlpha(float a)
+    {
+        if (flashMat == null) return;
+        var c = new Color(1f, 1f, 1f, a);
+        if (flashMat.HasProperty(BaseColorId)) flashMat.SetColor(BaseColorId, c);
+        else if (flashMat.HasProperty(ColorId)) flashMat.SetColor(ColorId, c);
+    }
+
+    private static void HideFlash()
+    {
+        SetFlashAlpha(0f);
+        if (activeFlash != null) activeFlash.SetActive(false);
+        activeFlash = null;
+        flashOwner = null;
     }
 
     private void ResetBomb()
     {
         hitCount = 0;
         isExploding = false;
-        
-        if (debugLogs) Debug.Log("[Bomb] Reset", this);
     }
 
     // Méthode pour forcer l'explosion (utile pour le debug)
@@ -385,17 +352,16 @@ public class BombController : MonoBehaviour
         }
     }
 
-    // Nettoyage FINAL (fin de jeu / déchargement de scène, pas à chaque retour au pool).
-    // Le quad de flash est parenté à la caméra (hors de la bombe) : on le détruit explicitement.
+    // Nettoyage FINAL (déchargement de scène, pas à chaque retour au pool) : le quad partagé
+    // est parenté à la caméra, hors des bombes ; il part avec la dernière bombe détruite.
     void OnDestroy()
     {
-        if (eclipseQuad != null && eclipseQuad.name == "DynamicFlashQuad")
-        {
-            Destroy(eclipseQuad);
-        }
-        if (_flashMat != null)
-        {
-            Destroy(_flashMat);
-        }
+        if (--liveBombs > 0) return;
+        if (sharedFlashQuad != null) Destroy(sharedFlashQuad);
+        if (flashMat != null) Destroy(flashMat);
+        sharedFlashQuad = null;
+        flashMat = null;
+        activeFlash = null;
+        flashOwner = null;
     }
 }
