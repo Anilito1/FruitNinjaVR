@@ -209,6 +209,7 @@ public class AssetLoader : MonoBehaviour
         yield return null; // Destroy n'est effectif qu'en fin de frame
         var list = new List<AsyncOperationHandle>(handles.Values);
         handles.Clear();
+        variants.Clear();
         yield return ReleaseHandles(list);
     }
 
