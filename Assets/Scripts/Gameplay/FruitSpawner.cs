@@ -64,6 +64,25 @@ public class FruitSpawner : MonoBehaviour
     }
     private readonly List<FallingFruit> falling = new List<FallingFruit>();
 
+    // B7 : générateur propre au spawner. Le Random global d'Unity est aussi tiré par le Slicer
+    // (couple des morceaux) à chaque coupe : la vague dépendait donc des coupes. Avec SetSeed,
+    // BenchMode rejoue la même vague quelle que soit la version du jeu mesurée.
+    private System.Random rng = new System.Random();
+
+    public void SetSeed(int seed) => rng = new System.Random(seed);
+
+    float RandomValue() => (float)rng.NextDouble();
+    float RandomRange(float min, float max) => min + (max - min) * RandomValue();
+    int RandomRange(int min, int max) => max > min ? rng.Next(min, max) : min;
+
+    // Rotation uniforme (méthode de Shoemake), comme UnityEngine.Random.rotation.
+    Quaternion RandomRotation()
+    {
+        float u1 = RandomValue(), u2 = RandomValue() * 2f * Mathf.PI, u3 = RandomValue() * 2f * Mathf.PI;
+        float a = Mathf.Sqrt(1f - u1), b = Mathf.Sqrt(u1);
+        return new Quaternion(a * Mathf.Sin(u2), a * Mathf.Cos(u2), b * Mathf.Sin(u3), b * Mathf.Cos(u3));
+    }
+
     void Start()
     {
         InitializeSpawner();
@@ -134,7 +153,7 @@ public class FruitSpawner : MonoBehaviour
 
     Quaternion GetRandomRotation()
     {
-        return Random.rotation;
+        return RandomRotation();
     }
 
     public void StartSpawnSystem()
@@ -153,7 +172,7 @@ public class FruitSpawner : MonoBehaviour
         while (GameManager.Instance != null && GameManager.Instance.IsGameRunning())
         {
             // Intervalle aléatoire : une attente par frame plutôt qu'un new WaitForSeconds par vague.
-            float next = Time.time + Random.Range(minSpawnInterval, maxSpawnInterval);
+            float next = Time.time + RandomRange(minSpawnInterval, maxSpawnInterval);
             do yield return null; while (Time.time < next);
             if (!GameManager.Instance.IsGameRunning()) break;
             if (PoolManager.Instance == null || !PoolManager.Instance.CanSpawn) continue;
@@ -167,7 +186,7 @@ public class FruitSpawner : MonoBehaviour
 
     int GetRandomSpawnCount()
     {
-        float randomValue = Random.value;
+        float randomValue = RandomValue();
         float cumulative = 0f;
 
         for (int i = 0; i < patternProbabilities.Length; i++)
@@ -270,7 +289,7 @@ public class FruitSpawner : MonoBehaviour
         {
             return fruitPrefabs[bombPrefabIndex];
         }
-        if (bonusFruitPrefab != null && Random.value < bonusSpawnChance)
+        if (bonusFruitPrefab != null && RandomValue() < bonusSpawnChance)
         {
             return bonusFruitPrefab;
         }
@@ -279,7 +298,7 @@ public class FruitSpawner : MonoBehaviour
 
     private bool ShouldSpawnBomb()
     {
-        return Random.value < bombSpawnChance;
+        return RandomValue() < bombSpawnChance;
     }
 
     private bool IsBombAvailable()
@@ -303,7 +322,7 @@ public class FruitSpawner : MonoBehaviour
             return fruitPrefabs[0];
         }
 
-        return fruitPrefabs[fruitIndices[Random.Range(0, fruitIndices.Count)]];
+        return fruitPrefabs[fruitIndices[RandomRange(0, fruitIndices.Count)]];
     }
 
     private static bool IsBombByName(GameObject obj)
@@ -319,10 +338,10 @@ public class FruitSpawner : MonoBehaviour
         rb.linearDamping = fruitLinearDamping;
         rb.angularDamping = fruitAngularDamping;
         rb.useGravity = true;
-        rb.mass = Random.Range(0.8f, 1.2f);
+        rb.mass = RandomRange(0.8f, 1.2f);
 
         Vector3 forceDirection = Vector3.up;
-        float forceMagnitude = Random.Range(minForce, maxForce);
+        float forceMagnitude = RandomRange(minForce, maxForce);
 
         Vector3 force = forceDirection * forceMagnitude;
         rb.AddForce(force, ForceMode.Impulse);
@@ -342,17 +361,17 @@ public class FruitSpawner : MonoBehaviour
         if (randomizeRotationAxis)
         {
             return new Vector3(
-                Random.Range(-maxRotationStrength, maxRotationStrength),
-                Random.Range(-maxRotationStrength, maxRotationStrength),
-                Random.Range(-maxRotationStrength, maxRotationStrength)
+                RandomRange(-maxRotationStrength, maxRotationStrength),
+                RandomRange(-maxRotationStrength, maxRotationStrength),
+                RandomRange(-maxRotationStrength, maxRotationStrength)
             );
         }
         else
         {
             return new Vector3(
-                Random.Range(-maxRotationStrength * 0.2f, maxRotationStrength * 0.2f),
-                Random.Range(-maxRotationStrength, maxRotationStrength),
-                Random.Range(-maxRotationStrength * 0.2f, maxRotationStrength * 0.2f)
+                RandomRange(-maxRotationStrength * 0.2f, maxRotationStrength * 0.2f),
+                RandomRange(-maxRotationStrength, maxRotationStrength),
+                RandomRange(-maxRotationStrength * 0.2f, maxRotationStrength * 0.2f)
             );
         }
     }
@@ -392,7 +411,7 @@ public class FruitSpawner : MonoBehaviour
         for (int i = 0; i < spawnPoints.Length; i++)
             if (IsSpawnPointFree(i)) freePoints.Add(i);
 
-        return freePoints.Count > 0 ? freePoints[Random.Range(0, freePoints.Count)] : -1;
+        return freePoints.Count > 0 ? freePoints[RandomRange(0, freePoints.Count)] : -1;
     }
 
     // Remplit freePoints avec au plus count points libres, tirés au hasard (même mélange
@@ -408,7 +427,7 @@ public class FruitSpawner : MonoBehaviour
         for (int i = 0; i < freePoints.Count; i++)
         {
             int temp = freePoints[i];
-            int randomIndex = Random.Range(i, freePoints.Count);
+            int randomIndex = RandomRange(i, freePoints.Count);
             freePoints[i] = freePoints[randomIndex];
             freePoints[randomIndex] = temp;
         }
