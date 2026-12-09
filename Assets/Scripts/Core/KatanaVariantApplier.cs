@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Applique la variante de katana chargée par Addressables (Part 2, Task 4) aux sabres
-// de la scène. Les sabres existants (prefabs Katana_Left / Katana_Right, détaillés)
-// restent la référence PCVR et le repli ; sur Quest, leur visuel (mesh + matériaux)
-// est remplacé par la variante allégée chargée depuis le groupe FX_Quest.
+// de la scène. Les sabres (prefabs Katana_Left / Katana_Right) portent le visuel Quest,
+// qui sert de repli et n'emporte rien de PCVR dans l'APK ; leur visuel (mesh + matériaux)
+// est remplacé par la variante de la plateforme (groupe FX_PCVR ou FX_Quest).
 //
 // On ne remplace PAS le GameObject du sabre : il est référencé par le rig XR
 // (attach points des manettes) ; on ne touche qu'au MeshFilter / MeshRenderer /
@@ -18,7 +18,7 @@ public static class KatanaVariantApplier
     {
         if (variantPrefab == null)
         {
-            Debug.LogWarning("[KatanaVariant] Prefab variante nul : sabres inchangés (repli PCVR).");
+            Debug.LogWarning("[KatanaVariant] Prefab variante nul : sabres inchangés (visuel Quest de base).");
             return;
         }
 

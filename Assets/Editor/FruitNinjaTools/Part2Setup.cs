@@ -22,19 +22,15 @@ namespace FruitNinjaTools
                 loader = go.AddComponent<AssetLoader>();
             }
 
-            // Replis : les références directes actuelles du GameFX (variantes de la Part 1),
-            // et le sabre droit existant comme repli katana (visuel PCVR détaillé).
+            // Replis : variantes Quest (références directes du GameFX et katana allégé), pour ne
+            // rien embarquer de PCVR dans l'APK.
             var fx = Object.FindFirstObjectByType<GameFX>();
             if (fx != null)
             {
-                loader.fruitJuicePCVRFallback = fx.fruitJuicePCVR;
-                loader.bombExplosionPCVRFallback = fx.bombExplosionPCVR;
                 loader.fruitJuiceQuestFallback = fx.fruitJuiceQuest;
                 loader.bombExplosionQuestFallback = fx.bombExplosionQuest;
             }
-            loader.katanaFallback = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Katanas/Katana_PCVR.prefab");
-            if (loader.katanaFallback == null)
-                loader.katanaFallback = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Katanas/Katana_Left.prefab");
+            loader.katanaFallback = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Katanas/Katana_Quest.prefab");
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
