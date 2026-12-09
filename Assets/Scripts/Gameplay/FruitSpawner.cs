@@ -172,6 +172,8 @@ public class FruitSpawner : MonoBehaviour
         while (GameManager.Instance != null && GameManager.Instance.IsGameRunning())
         {
             // Intervalle aléatoire : une attente par frame plutôt qu'un new WaitForSeconds par vague.
+            // Temps de jeu (A4) : les vagues font partie du monde ralenti ; à ×0,35 elles arrivent
+            // 2,9 fois moins souvent en temps réel, et la pause les arrête.
             float next = Time.time + RandomRange(minSpawnInterval, maxSpawnInterval);
             do yield return null; while (Time.time < next);
             if (!GameManager.Instance.IsGameRunning()) break;
