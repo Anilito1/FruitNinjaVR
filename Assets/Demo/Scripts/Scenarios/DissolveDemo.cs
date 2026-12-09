@@ -1,12 +1,12 @@
 using System.Collections;
 using UnityEngine;
 
-// Dissolution des morceaux (Part 2) : gros plan au ralenti (×0,15) sur un fruit coupé.
+// Dissolution des morceaux (shader de la Part 3) : gros plan au ralenti (×0,15) sur un fruit coupé.
 public class DissolveDemo : DemoScenario
 {
     public override string Id => "dissolution";
     public override string Title => "Dissolution des morceaux coupés (ralenti ×0,15)";
-    public override string Origin => "Part 2";
+    public override string Origin => "Part 3";
     public override float Duration => 4f;
 
     public override IEnumerator Run(DemoDirector demo)
