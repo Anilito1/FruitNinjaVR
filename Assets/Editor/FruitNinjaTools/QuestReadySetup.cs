@@ -55,9 +55,20 @@ namespace FruitNinjaTools
                 MatchImport(DojoFbx, DojoQuestFbx, true);
                 MatchImport(BombFbx, BombQuestFbx, true);
                 MatchImport(AvatarFbx, AvatarQuestFbx, false); // l'original garde son rig humanoïde
-                BuildBomb();
-                var avatarMesh = BuildAvatar();
-                BuildDojo();
+                // Les variantes partent du contenu d'origine (dojo de la scène, matériaux de la bombe),
+                // que la première passe remplace : une fois générées, elles sont gardées.
+                Mesh avatarMesh;
+                if (File.Exists(DojoPCVR))
+                {
+                    avatarMesh = AssetDatabase.LoadAssetAtPath<Mesh>(AvatarQuestMesh);
+                    Debug.Log("[QuestReadySetup] Variantes déjà générées : gardées");
+                }
+                else
+                {
+                    BuildBomb();
+                    avatarMesh = BuildAvatar();
+                    BuildDojo();
+                }
                 WireScenes(avatarMesh);
                 AddressablesSetup.Run();
                 AssetDatabase.SaveAssets();
@@ -311,6 +322,7 @@ namespace FruitNinjaTools
             scene = EditorSceneManager.OpenScene(MainScene, OpenSceneMode.Single);
             var loader = Object.FindFirstObjectByType<AssetLoader>();
             loader.katanaFallback = katana;
+            loader.dojoFallback = AssetDatabase.LoadAssetAtPath<GameObject>(DojoQuest);
             EditorUtility.SetDirty(loader);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

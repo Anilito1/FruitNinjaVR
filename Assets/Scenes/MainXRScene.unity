@@ -759,6 +759,7 @@ MonoBehaviour:
   fruitJuiceQuestFallback: {fileID: 1765816334160485408, guid: d43dd0724416e8d4b9c111cf822edd95, type: 3}
   bombExplosionQuestFallback: {fileID: 6315956822508906801, guid: c80987e27d3020d44b1d2e8f1050062c, type: 3}
   katanaFallback: {fileID: 6480511717826262441, guid: bb155b4bc10645d4381f580d623087a4, type: 3}
+  dojoFallback: {fileID: 2691084803165717431, guid: f3ae68923b91dba4eb8dadd1d7632b4f, type: 3}
 --- !u!4 &1706966634
 Transform:
   m_ObjectHideFlags: 0

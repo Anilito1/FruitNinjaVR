@@ -46,11 +46,13 @@ public class AssetLoader : MonoBehaviour
 
     // Repli si un chargement échoue : références directes, embarquées dans la scène. Variante
     // Quest sur toutes les plateformes, pour ne rien embarquer de PCVR dans l'APK. Le jeu reste
-    // jouable, l'échec est journalisé. Sans variante de modèle, le visuel de base (Quest) reste.
+    // jouable, l'échec est journalisé. Bombe et avatar gardent leur visuel de base (Quest) ; le dojo,
+    // absent de la scène, est instancié depuis dojoFallback.
     [Header("Repli (références directes, utilisées si Addressables échoue)")]
     public ParticleSystem fruitJuiceQuestFallback;
     public ParticleSystem bombExplosionQuestFallback;
     public GameObject katanaFallback;
+    public GameObject dojoFallback;
 
     // Simulation d'échec de chargement (test documenté, PC) : -benchFailAssets ou
     // variable d'env FN_FAIL_ASSETS=1 -> adresses invalides, déclenche le repli.
@@ -145,7 +147,7 @@ public class AssetLoader : MonoBehaviour
         // Dojo, bombe, avatar : variante appliquée aux objets déjà présents (pool compris) ;
         // les instances créées ensuite l'appliquent dans leur Start.
         foreach (var model in models)
-            variants[model.Key] = Resolve(model.Value, model.Key, (GameObject)null);
+            variants[model.Key] = Resolve(model.Value, model.Key, model.Key == DojoKey ? dojoFallback : null);
         foreach (var target in FindObjectsByType<PlatformVariant>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             if (Variant(target.key) != null) target.Apply(Variant(target.key));
 

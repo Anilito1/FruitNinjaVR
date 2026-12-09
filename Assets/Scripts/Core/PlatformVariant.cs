@@ -7,7 +7,7 @@ using UnityEngine;
 //   instantiate : la variante est instanciée sous cet objet (décor : dojo) ;
 //   sinon       : mesh et matériaux sont copiés renderer par renderer (bombe, avatar), comme pour le
 //                 katana ; le GameObject, le rig, les références sérialisées et le pooling restent.
-// Correspondance des renderers : racine avec racine, enfants par nom.
+// Correspondance des renderers : un seul de chaque côté, appariés directement ; sinon par nom.
 public class PlatformVariant : MonoBehaviour
 {
     public string key;
@@ -33,11 +33,14 @@ public class PlatformVariant : MonoBehaviour
             Instantiate(variant, transform, false);
             return;
         }
-        foreach (var target in GetComponentsInChildren<Renderer>(true))
+        var sources = variant.GetComponentsInChildren<Renderer>(true);
+        var targets = GetComponentsInChildren<Renderer>(true);
+        foreach (var target in targets)
         {
-            var source = target.transform == transform ? variant.GetComponent<Renderer>() : FindByName(variant.transform, target.name);
+            var source = sources.Length == 1 && targets.Length == 1 ? sources[0] : FindByName(sources, target.name);
             if (source == null || source.GetType() != target.GetType()) continue;
             var mesh = MeshOf(source);
+            if (mesh == null) continue;
             if (target is SkinnedMeshRenderer skinned) skinned.sharedMesh = mesh;
             else if (target.TryGetComponent(out MeshFilter filter)) filter.sharedMesh = mesh;
             if (target.TryGetComponent(out MeshCollider meshCollider)) meshCollider.sharedMesh = mesh;
@@ -45,15 +48,15 @@ public class PlatformVariant : MonoBehaviour
         }
     }
 
-    static Renderer FindByName(Transform root, string name)
+    static Renderer FindByName(Renderer[] renderers, string name)
     {
-        foreach (var r in root.GetComponentsInChildren<Renderer>(true))
-            if (r.transform != root && r.name == name) return r;
+        foreach (var r in renderers)
+            if (r.name == name) return r;
         return null;
     }
 
     static Mesh MeshOf(Renderer r) =>
-        r is SkinnedMeshRenderer s ? s.sharedMesh : r.GetComponent<MeshFilter>().sharedMesh;
+        r is SkinnedMeshRenderer s ? s.sharedMesh : r.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
 
     // Un matériau par sous-mesh : en trop, Unity redessinerait le dernier sous-mesh.
     static Material[] Resize(Material[] materials, int count)
