@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 
 // Pool générique par prefab (Part 2, Tasks 1 et 2).
@@ -21,6 +22,8 @@ public class GameObjectPool : MonoBehaviour
     public int initialStock = 8;
     [Tooltip("Plafond d'instances (0 = illimité). Au-delà, Get rend null et l'appelant se rabat sur Instantiate.")]
     public int maxSize = 0;
+
+    static readonly ProfilerMarker GetMarker = new ProfilerMarker("GameObjectPool.Get");
 
     readonly Stack<GameObject> idle = new Stack<GameObject>();
     Transform idleRoot;
@@ -86,6 +89,7 @@ public class GameObjectPool : MonoBehaviour
     // Sort une instance réinitialisée, placée et orientée. Null si plafond atteint.
     public GameObject Get(Vector3 position, Quaternion rotation)
     {
+        using var _ = GetMarker.Auto();
         if (prefab == null) return null;
         GameObject go;
         if (idle.Count > 0) { go = idle.Pop(); Reused++; }

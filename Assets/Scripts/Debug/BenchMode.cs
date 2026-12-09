@@ -167,6 +167,7 @@ public class BenchMode : MonoBehaviour
 
     // coupe simulée : rythme fixe
     const float SliceInterval = 0.35f;
+    static readonly ProfilerMarker ProbeMarker = new ProfilerMarker("BenchMode.Probe");
     const float SliceMinY = 0.3f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -386,7 +387,10 @@ public class BenchMode : MonoBehaviour
     {
         // Une bombe touchée par partie (jusqu'à explosion), après 15 s pour laisser
         // d'abord des fruits se couper. 3 touches = touchesToExplode du prefab.
-        BombController bomb = partElapsed > 15f ? FindBomb() : null;
+        // Les recherches du banc (FindObjectsByType, réflexion) sont encadrées par BenchMode.Probe :
+        // le banc des chemins chauds (Assets/Tests/HotPathBench) retranche leur coût du jeu.
+        BombController bomb;
+        using (ProbeMarker.Auto()) bomb = partElapsed > 15f ? FindBomb() : null;
         if (bomb != null && bombTouchesThisPart < 3)
         {
             bomb.OnTouch();
@@ -396,7 +400,8 @@ public class BenchMode : MonoBehaviour
             return;
         }
 
-        GameObject fruit = FindSliceableFruit();
+        GameObject fruit;
+        using (ProbeMarker.Auto()) fruit = FindSliceableFruit();
         if (fruit == null) return;
 
         Vector3 slicePoint = fruit.transform.position;
@@ -409,7 +414,8 @@ public class BenchMode : MonoBehaviour
         // un fruit déjà coupé est ignoré (un fruit = un score).
         if (fc != null)
         {
-            var guard = typeof(FruitController).GetMethod("TryMarkSliced");
+            System.Reflection.MethodInfo guard;
+            using (ProbeMarker.Auto()) guard = typeof(FruitController).GetMethod("TryMarkSliced");
             if (guard != null && !(bool)guard.Invoke(fc, null)) return;
         }
         sliceAttempts++;
