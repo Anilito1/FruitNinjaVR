@@ -11,7 +11,7 @@ using UnityEngine.XR;
 
 // Démo sans casque (lot L5), dans la scène DemoTools (absente de l'APK) : un pilote scripté par
 // fonctionnalité, qui rejoue chaque démo à l'identique pour les vidéos et captures du rendu.
-//   Clavier (Play Mode ou build Linux) : 1 à 7 lance une démo, 0 les enchaîne, Échap arrête.
+//   Clavier (Play Mode ou build Linux) : 1 à 8 lance une démo, 0 les enchaîne, Échap arrête.
 //   Hors démo, le XR Device Simulator (sample XRI) pilote le casque et les manettes à la souris.
 //   Ligne de commande : -demo <id|all> [-demoOut <dossier>] [-demoFrames] ; quitte à la fin.
 //     -demoOut  : temps figé à 30 i/s (Time.captureFramerate), rendu 1920×1080, un PNG par moment clé ;
@@ -30,11 +30,12 @@ public class DemoDirector : MonoBehaviour
     static readonly DemoScenario[] Scenarios =
     {
         new SliceDemo(), new BombDemo(), new DissolveDemo(), new AvatarDemo(),
-        new PoolDemo(), new ScoreDemo(), new VariantDemo(),
+        new PoolDemo(), new ScoreDemo(), new VariantDemo(), new TorsoDemo(),
     };
 
     public DemoRig Rig { get; private set; }
     public FruitSpawner Spawner { get; private set; }
+    public string OutDir => outDir;   // null sans -demoOut
 
     readonly List<GameObject> spawned = new List<GameObject>();
     Camera demoCamera, captureCamera;
@@ -363,7 +364,7 @@ public class DemoDirector : MonoBehaviour
         var stamp = Label("Stamp", TextAnchor.UpperRight, 22, new Vector2(1f, 1f));
         stamp.text = (Application.isEditor ? "Éditeur Unity" : "Build Linux") + " · XR Device Simulator · sans casque";
         help = Label("Help", TextAnchor.LowerRight, 22, new Vector2(1f, 0f));
-        help.text = "1-7 : démos · 0 : toutes · Échap : arrêter\nSouris et clavier : XR Device Simulator";
+        help.text = "1-8 : démos · 0 : toutes · Échap : arrêter\nSouris et clavier : XR Device Simulator";
         UseCamera(main);
     }
 
