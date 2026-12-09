@@ -3,10 +3,12 @@
 //   Unity -batchmode -quit -buildTarget StandaloneWindows64 -projectPath . -executeMethod FruitNinjaTools.BuildTools.BuildWindows [-buildOutput <dossier>] -logFile <log>
 //   Unity -batchmode -quit -buildTarget StandaloneLinux64   -projectPath . -executeMethod FruitNinjaTools.BuildTools.BuildLinux   [-buildOutput <dossier>] -logFile <log>
 // Le contenu Addressables de la plateforme est construit juste avant le joueur. La scène
-// DemoTools n'entre que dans le build Linux (mode simulateur). L'APK est signé par keystore
+// DemoTools n'entre que dans le build Linux (mode simulateur, sans XR : OpenXR ne vise que
+// Windows et macOS en Standalone). L'APK est signé par keystore
 // si FN_KEYSTORE est défini (alias FN_KEYALIAS, défaut fruitninjavr) ; mots de passe dans
 // FN_KEYSTORE_PASS et FN_KEYALIAS_PASS (défaut : celui du keystore), hors dépôt.
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -44,6 +46,9 @@ namespace FruitNinjaTools
             {
                 EditorUserBuildSettings.buildAppBundle = false;
                 EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC; // recommandé par Meta
+                // L'export Gradle est incrémental : les bundles d'un ancien contenu y restaient et
+                // partaient dans l'APK (non référencés par le catalogue). Unity réexporte le dossier.
+                FileUtil.DeleteFileOrDirectory("Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/assets/aa");
             }
 
             var scenes = EditorBuildSettings.scenes
@@ -52,6 +57,11 @@ namespace FruitNinjaTools
             var addressables = AddressableAssetSettingsDefaultObject.Settings;
             string previousContent = addressables.profileSettings.GetProfileName(addressables.activeProfileId);
             string keystore = target == BuildTarget.Android ? ApplyKeystore() : null;
+            // OpenXR bloque les builds Linux : loaders XR retirés le temps du build, puis remis.
+            var xrManager = target == BuildTarget.StandaloneLinux64
+                ? XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(group)?.Manager : null;
+            var xrLoaders = xrManager != null ? new List<XRLoader>(xrManager.activeLoaders) : null;
+            xrManager?.TrySetLoaders(new List<XRLoader>());
             BuildReport report = null;
             try
             {
@@ -71,6 +81,7 @@ namespace FruitNinjaTools
             finally
             {
                 if (keystore != null) ClearKeystore();
+                xrManager?.TrySetLoaders(xrLoaders);
                 // Garde l'état versionné des groupes (IncludeInBuild, profil actif).
                 if (previousContent == "PCVR" || previousContent == "Quest") AddressablesSetup.SetPlatform(previousContent);
             }
@@ -90,6 +101,7 @@ namespace FruitNinjaTools
             if (target == BuildTarget.Android)
                 sb.AppendLine(keystore != null ? $"Signature : keystore {Path.GetFileName(keystore)}" : "Signature : clé de debug (FN_KEYSTORE absent)");
             AppendSettings(sb, target, group);
+            if (xrManager != null) sb.AppendLine("XR : aucun loader dans ce build (écran plat, mode simulateur)");
 
             sb.AppendLine("\nPlus gros assets du build (source, octets) :");
             foreach (var a in report.packedAssets.SelectMany(p => p.contents)
@@ -155,7 +167,7 @@ namespace FruitNinjaTools
             if (target == BuildTarget.Android)
             {
                 sb.AppendLine($"Android : min API {PlayerSettings.Android.minSdkVersion}, cible {PlayerSettings.Android.targetSdkVersion}, archi {PlayerSettings.Android.targetArchitectures}, installation {PlayerSettings.Android.preferredInstallLocation}");
-                sb.AppendLine($"Compression des textures : {EditorUserBuildSettings.androidBuildSubtarget} ; multithread rendering : {PlayerSettings.GetMobileMTRendering(named)} ; compression APK : {EditorUserBuildSettings.androidBuildType}");
+                sb.AppendLine($"Compression des textures : {string.Join(", ", PlayerSettings.Android.textureCompressionFormats)} (sous-cible {EditorUserBuildSettings.androidBuildSubtarget}) ; multithread rendering : {PlayerSettings.GetMobileMTRendering(named)} ; compression APK : {EditorUserBuildSettings.androidBuildType}");
             }
             else
             {
