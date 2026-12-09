@@ -1,6 +1,10 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
+// Dissolution d'un morceau coupé (Part 3). Bonus A1 (facultatif E5) : pas d'Update() à chaque image
+// sur chaque morceau, une coroutine qui ne vit que pendant la dissolution ; elle est annulée par
+// ResetForReuse et par la désactivation (retour au pool), et Finished n'est émis qu'une fois.
 [RequireComponent(typeof(MeshRenderer))]
 public sealed class DissolvablePiece : MonoBehaviour
 {
@@ -18,8 +22,8 @@ public sealed class DissolvablePiece : MonoBehaviour
     Renderer pieceRenderer;
     Material[] materials;
     MaterialPropertyBlock block;
-    float elapsed;
-    bool dissolving;
+    Coroutine dissolving;
+    bool startOnEnable;
 
     public void Initialize(Material template, Strategy mode)
     {
@@ -37,8 +41,7 @@ public sealed class DissolvablePiece : MonoBehaviour
 
     public void ResetForReuse(Material surface, Material cap)
     {
-        dissolving = false;
-        elapsed = 0f;
+        StopDissolve();
         SetAppearance(surface, 0);
         SetAppearance(cap, 1);
         SetDissolve(0f);
@@ -62,19 +65,31 @@ public sealed class DissolvablePiece : MonoBehaviour
 
     public void StartDissolve()
     {
-        elapsed = 0f;
-        dissolving = true;
+        StopDissolve();
+        // Un objet inactif ne peut pas lancer de coroutine : la dissolution part à l'activation.
+        if (isActiveAndEnabled) dissolving = StartCoroutine(Dissolve());
+        else startOnEnable = true;
     }
 
-    void Update()
+    IEnumerator Dissolve()
     {
-        if (!dissolving) return;
-        elapsed += Time.deltaTime;
-        float progress = Mathf.Clamp01(elapsed / duration);
-        SetDissolve(progress * 1.05f);
-        if (progress < 1f) return;
-        dissolving = false;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            yield return null;
+            elapsed += Time.deltaTime;
+            SetDissolve(Mathf.Min(elapsed / duration, 1f) * 1.05f);
+        }
+        dissolving = null;
         Finished?.Invoke(this);
+    }
+
+    void StopDissolve()
+    {
+        startOnEnable = false;
+        if (dissolving == null) return;
+        StopCoroutine(dissolving);
+        dissolving = null;
     }
 
     void SetDissolve(float value)
@@ -92,7 +107,12 @@ public sealed class DissolvablePiece : MonoBehaviour
         }
     }
 
-    void OnDisable() => dissolving = false;
+    void OnEnable()
+    {
+        if (startOnEnable) StartDissolve();
+    }
+
+    void OnDisable() => dissolving = null; // Unity arrête les coroutines d'un objet désactivé
 
     void OnDestroy()
     {
