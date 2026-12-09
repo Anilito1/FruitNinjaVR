@@ -7794,6 +7794,7 @@ GameObject:
   - component: {fileID: 8739319084240426216}
   - component: {fileID: 8739319084240426215}
   - component: {fileID: 8739319084240426219}
+  - component: {fileID: 8739319084240426220}
   m_Layer: 0
   m_Name: PlayerAvatar
   m_TagString: Untagged
@@ -11370,7 +11371,7 @@ MonoBehaviour:
   rightController: {fileID: 1463196307}
   floor: {fileID: 2089032607}
   eyeOffsetFromHeadBone: {x: 0, y: 0.09, z: 0.08}
-  torso: {fileID: 0}
+  torso: {fileID: 8739319084240426220}
   calibrationDelay: 5
   hideHead: 1
 --- !u!114 &8739319084240426217
@@ -11499,6 +11500,27 @@ MonoBehaviour:
   key: Avatar
   instantiate: 0
   copyMaterials: 1
+--- !u!114 &8739319084240426220
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2658161853967684646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46e605bab489a02978eb1173256f3f90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  head: {fileID: 330585546}
+  leftController: {fileID: 99793461}
+  rightController: {fileID: 1463196307}
+  handsWeight: 0.4
+  deadZone: 25
+  useFilter: 1
+  minCutoff: 1
+  beta: 0.01
+  meanYawSpeed: 0
 --- !u!4 &8787812631956060658
 Transform:
   m_ObjectHideFlags: 0
