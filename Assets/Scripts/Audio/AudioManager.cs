@@ -44,6 +44,11 @@ public class AudioManager : MonoBehaviour
     public AudioClip buttonClick;
     public AudioClip buttonHover;
 
+    [Header("Whoosh")]
+    [Tooltip("Délai minimal entre deux whoosh, partagé par les deux sabres (B4).")]
+    [Min(0f)] public float whooshCooldown = 0.25f;
+    private float nextWhooshTime;
+
     // Pool d'AudioSources pour les SFX multiples
     private List<AudioSource> sfxPool = new List<AudioSource>();
     private int poolSize = 10;
@@ -118,6 +123,8 @@ public class AudioManager : MonoBehaviour
 
     public void PlayKatanaWhoosh()
     {
+        if (Time.unscaledTime < nextWhooshTime) return;
+        nextWhooshTime = Time.unscaledTime + whooshCooldown;
         PlaySFX(katanaWhoosh);
     }
 

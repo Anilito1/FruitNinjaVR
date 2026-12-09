@@ -24,18 +24,13 @@ public class KatanaSlicer : MonoBehaviour
     // AJOUT: Système anti-découpe multiple
     private HashSet<GameObject> slicedThisFrame = new HashSet<GameObject>();
     private float lastSliceTime;
+    private bool wasSwiping;
     
     void Start()
     {
         slicer = FindAnyObjectByType<Slicer>();
         if (slicer == null)
-        {
             Debug.LogError("No Slicer found in scene! Add a Slicer component to a GameObject.");
-        }
-        else
-        {
-            Debug.Log("KatanaSlicer initialized successfully on: " + gameObject.name);
-        }
         
         lastPosition = transform.position;
         
@@ -53,11 +48,11 @@ public class KatanaSlicer : MonoBehaviour
         
         currentSpeed = currentVelocity.magnitude;
         
-        // Jouer le son de whoosh pendant le mouvement rapide
-        if (enableSwipeSounds && currentSpeed > minSwipeSpeedForSound)
-        {
-            PlaySwipeSound();
-        }
+        // B4 : un whoosh au début de chaque geste rapide (front montant), pas un par frame.
+        // AudioManager ajoute un délai minimal entre deux whoosh, partagé par les deux sabres.
+        bool swiping = enableSwipeSounds && currentSpeed > minSwipeSpeedForSound;
+        if (swiping && !wasSwiping) PlaySwipeSound();
+        wasSwiping = swiping;
         
         // AJOUT: Réinitialiser la liste des fruits coupés à chaque frame
         if (slicedThisFrame.Count > 0)
@@ -72,15 +67,7 @@ public class KatanaSlicer : MonoBehaviour
     {
         if (slicer == null) return;
         
-        // AJOUT: Vérifier le cooldown
-        if (Time.time - lastSliceTime < sliceCooldown) 
-        {
-            Debug.Log($"⏳ Cooldown actif, ignore: {other.gameObject.name}");
-            return;
-        }
-        
-        // AJOUT: Debug pour voir combien de collisions se produisent
-        Debug.Log($"🔹 Collision avec: {other.gameObject.name} (Frame: {Time.frameCount})");
+        if (Time.time - lastSliceTime < sliceCooldown) return;
 
         // Détection des FRUITS
         if (IsSliceableFruit(other.gameObject))
@@ -102,16 +89,8 @@ public class KatanaSlicer : MonoBehaviour
         if (obj.CompareTag("Bomb")) 
             return true;
         
-        // Méthode 2: Vérifier par le composant
-        BombController bomb = obj.GetComponent<BombController>();
-        if (bomb != null) 
-            return true;
-        
-        // Méthode 3: Vérifier par le nom
-        if (obj.name.Contains("Bomb") || obj.name.Contains("bomb"))
-            return true;
-        
-        return false;
+        // Méthode 2: Vérifier par le composant (TryGetComponent : pas d'allocation si absent)
+        return obj.TryGetComponent(out BombController _);
     }
 
     private void TryTouchBomb(GameObject bombObject)
@@ -121,17 +100,8 @@ public class KatanaSlicer : MonoBehaviour
         
         if (speed > minSliceVelocity)
         {
-            BombController bomb = bombObject.GetComponent<BombController>();
-            if (bomb != null)
-            {
-                // OnTouch joue déjà le son de touche (évite le son en double).
-                bomb.OnTouch();
-                Debug.Log($"💣 Katana touched bomb! Speed: {speed:F2}");
-            }
-        }
-        else
-        {
-            Debug.Log($"❌ Too slow for bomb: {speed:F2} < {minSliceVelocity}");
+            // OnTouch joue déjà le son de touche (évite le son en double).
+            if (bombObject.TryGetComponent(out BombController bomb)) bomb.OnTouch();
         }
     }
 
@@ -140,21 +110,18 @@ public class KatanaSlicer : MonoBehaviour
         if (fruitLayer != 0 && ((1 << obj.layer) & fruitLayer) == 0)
             return false;
             
-        bool hasMesh = obj.GetComponent<MeshFilter>() != null;
-        bool isNotSlice = !obj.name.Contains("Slice") && !obj.name.Contains("_Slice_");
+        // Composants plutôt que obj.name : lire le nom alloue une chaîne à chaque contact.
+        bool hasMesh = obj.TryGetComponent(out MeshFilter _);
+        bool isNotSlice = !obj.TryGetComponent(out SlicedPiece _);
         bool isNotKatana = !obj.CompareTag("Katana");
-        
+
         return hasMesh && isNotSlice && isNotKatana;
     }
 
     private void TrySliceFruit(GameObject fruit)
     {
         // AJOUT: Empêcher la découpe multiple du même fruit
-        if (slicedThisFrame.Contains(fruit)) 
-        {
-            Debug.Log($"🚫 Fruit déjà coupé cette frame: {fruit.name}");
-            return;
-        }
+        if (slicedThisFrame.Contains(fruit)) return;
         
         Vector3 averageVelocity = CalculateAverageVelocity();
         float speed = averageVelocity.magnitude;
@@ -167,11 +134,7 @@ public class KatanaSlicer : MonoBehaviour
 
             // Pooling (Part 2, Task 1) : garde « un fruit = un score » partagée par les DEUX
             // sabres (le HashSet local ne couvre que ce sabre, et seulement cette frame).
-            if (fruitController != null && !fruitController.TryMarkSliced())
-            {
-                Debug.Log($"🚫 Fruit déjà coupé (autre sabre): {fruit.name}");
-                return;
-            }
+            if (fruitController != null && !fruitController.TryMarkSliced()) return;
 
             slicer.Slice(fruit, slicePoint, sliceNormal);
 
@@ -180,8 +143,6 @@ public class KatanaSlicer : MonoBehaviour
             {
                 GameFX.Instance.PlayFruitJuice(slicePoint, fruitController != null ? fruitController.juiceColor : Color.yellow);
             }
-            Debug.Log($"✅ Sliced {fruit.name} | Speed: {speed:F2}");
-            
             // AJOUT: Marquer le fruit comme déjà coupé
             slicedThisFrame.Add(fruit);
             lastSliceTime = Time.time;
@@ -197,10 +158,6 @@ public class KatanaSlicer : MonoBehaviour
             {
                 AudioManager.Instance.PlayFruitSlice();
             }
-        }
-        else
-        {
-            Debug.Log($"❌ Too slow: {fruit.name} | Speed: {speed:F2} < {minSliceVelocity}");
         }
     }
 
@@ -237,8 +194,11 @@ public class KatanaSlicer : MonoBehaviour
 
     private Vector3 CalculateInstantVelocity()
     {
-        if (Time.deltaTime < 0.0001f) return Vector3.zero;
-        return (transform.position - lastPosition) / Time.deltaTime;
+        // Temps réel : la vitesse du sabre reste physique même si Time.timeScale change
+        // (avec deltaTime, un ralenti à 0,3 gonflait la vitesse d'un facteur 3,3).
+        float dt = Time.unscaledDeltaTime;
+        if (dt < 0.0001f) return Vector3.zero;
+        return (transform.position - lastPosition) / dt;
     }
 
     private Vector3 CalculateAverageVelocity()
