@@ -4,11 +4,12 @@ using UnityEngine;
 
 // Joueur automatique des démos de partie : vise le fruit le plus proche à portée (position
 // prédite à mi-coup) et le tranche avec le vrai sabre. Les bombes sont évitées.
+// `pause` : temps mort après chaque coup (joueur plus lent, duel du Ghost Run).
 public static class DemoBot
 {
     const float Lead = 0.5f; // s entre le départ du coup (élan compris) et le passage de la lame
 
-    public static IEnumerator Play(DemoDirector demo)
+    public static IEnumerator Play(DemoDirector demo, float pause = 0f)
     {
         var gravity = Physics.gravity * demo.Spawner.gravityScale;
         while (true)
@@ -35,6 +36,7 @@ public static class DemoBot
             var sweep = new Vector3(left ? -0.4f : 0.4f, 0f, 0f);
             // Lame presque verticale : elle couvre ~0,8 m de hauteur, les fruits montent et descendent vite.
             yield return demo.Swing(left, at + sweep, at - sweep, new Vector3(0f, 1f, 0.35f), 0.5f);
+            if (pause > 0f) yield return new WaitForSeconds(pause);
         }
     }
 
