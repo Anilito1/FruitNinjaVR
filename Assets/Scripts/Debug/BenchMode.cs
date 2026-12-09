@@ -34,7 +34,7 @@ using Unity.Profiling;
 //   -benchNoQuit      ne quitte pas à la fin (pour inspection)
 public class BenchMode : MonoBehaviour
 {
-    const string Version = "bench-2";
+    const string Version = "bench-3";
 
     [Serializable]
     public class Counters
@@ -451,7 +451,9 @@ public class BenchMode : MonoBehaviour
             if (go.GetComponent<MeshFilter>() == null) continue;
             float y = go.transform.position.y;
             if (y < SliceMinY) continue;
-            // Choisit le fruit le plus bas (déterministe, indépendant de l'ordre de FindObjects).
+            // A4 : le fruit bonus passe en premier, pour déclencher le bullet-time à chaque partie.
+            if (fc.isSpecial) return go;
+            // Sinon, choisit le fruit le plus bas (déterministe, indépendant de l'ordre de FindObjects).
             if (y < bestY) { bestY = y; best = go; }
         }
         return best;

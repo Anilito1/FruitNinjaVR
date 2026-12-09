@@ -18,12 +18,14 @@ using UnityEngine;
 //
 // Batchmode : -executeMethod HotPathBench.Run -hotBenchOut <dossier> -hotBenchLabel <nom>
 //             -bench -benchNoQuit -benchDuration <s> -benchParts <n> -benchOut <dossier>/bench-<nom>.json
+//             [-hotBenchPause <frames>] : test de pause au premier bullet-time (A4)
 public static class HotPathBench
 {
     const string ScenePath = "Assets/Scenes/MainXRScene.unity";
     const string PendingKey = "HotPathBench.Pending";
     const string OutKey = "HotPathBench.Out";
     const string LabelKey = "HotPathBench.Label";
+    const string PauseKey = "HotPathBench.Pause";
     const int SnapshotAfterInGameFrames = 1500;
 
     static readonly string[] BenchOwned = { "BenchMode.Update()", "BenchMode.Probe", "HotPathBenchDriver" };
@@ -31,7 +33,8 @@ public static class HotPathBench
     class FrameStats
     {
         public int frame;
-        public bool inGame;
+        public bool inGame, bulletTime;
+        public int physicsSteps;
         public float playerLoopMs, scriptsMs, physicsMs, benchMs;
         public float gcPlayerLoop, gcBench, gcPoolGet;
     }
@@ -47,6 +50,7 @@ public static class HotPathBench
         SessionState.SetBool(PendingKey, true);
         SessionState.SetString(OutKey, Arg("-hotBenchOut", Path.GetFullPath("HotPathBenchResults")));
         SessionState.SetString(LabelKey, Arg("-hotBenchLabel", "run"));
+        SessionState.SetInt(PauseKey, int.Parse(Arg("-hotBenchPause", "0")));
         EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         EditorApplication.EnterPlaymode();
     }
@@ -62,6 +66,7 @@ public static class HotPathBench
     {
         if (state != PlayModeStateChange.EnteredPlayMode) return;
         SessionState.SetBool(PendingKey, false);
+        HotPathBenchDriver.PauseFrames = SessionState.GetInt(PauseKey, 0);
         new GameObject("HotPathBenchDriver").AddComponent<HotPathBenchDriver>();
         ProfilerDriver.ClearAllFrames();
         ProfilerDriver.profileEditor = false;
@@ -129,6 +134,7 @@ public static class HotPathBench
         s.playerLoopMs = Ms(view, playerLoop);
         s.gcPlayerLoop = Gc(view, playerLoop);
         s.inGame = Contains(view, playerLoop, HotPathBenchDriver.InGameMarkerName);
+        s.bulletTime = Contains(view, playerLoop, HotPathBenchDriver.BulletTimeMarkerName);
 
         SumPhases(view, playerLoop, s);
         Walk(view, playerLoop, "", s);
@@ -145,7 +151,11 @@ public static class HotPathBench
         {
             string name = view.GetItemName(c);
             if (name.Contains("ScriptRun")) s.scriptsMs += Ms(view, c);
-            else if (name == "FixedUpdate.PhysicsFixedUpdate") s.physicsMs += Ms(view, c);
+            else if (name == "FixedUpdate.PhysicsFixedUpdate")
+            {
+                s.physicsMs += Ms(view, c);
+                s.physicsSteps += (int)view.GetItemColumnDataAsFloat(c, HierarchyFrameDataView.columnCalls);
+            }
             else if (name == "UpdateScene") SumPhases(view, c, s);
         }
     }
@@ -207,6 +217,17 @@ public static class HotPathBench
             Stat(label, "physique_ms", game.Select(f => f.physicsMs)),
             F("{0}: frames_jeu_avec_gc={1}", label, game.Count(f => f.gcPlayerLoop - f.gcBench > 0)),
         };
+        // A4 : frames de jeu hors ralenti et pendant le ralenti.
+        foreach (bool bt in new[] { false, true })
+        {
+            var part = game.Where(f => f.bulletTime == bt).ToList();
+            string tag = bt ? "ralenti" : "normal";
+            lines.Add(Stat(label, tag + "_physique_ms", part.Select(f => f.physicsMs)));
+            lines.Add(Stat(label, tag + "_pas_physiques_par_frame", part.Select(f => (float)f.physicsSteps)));
+            lines.Add(Stat(label, tag + "_gc_jeu_par_frame_B", part.Select(f => f.gcPlayerLoop - f.gcBench)));
+            lines.Add(Stat(label, tag + "_playerloop_hors_banc_ms", part.Select(f => f.playerLoopMs - f.benchMs)));
+            lines.Add(F("{0}: {1}_frames_avec_gc={2}", label, tag, part.Count(f => f.gcPlayerLoop - f.gcBench > 0)));
+        }
 
         var report = new StringBuilder();
         foreach (string line in lines)
@@ -214,10 +235,11 @@ public static class HotPathBench
             report.AppendLine("# " + line);
             Debug.Log("[HotPathBench] " + line);
         }
-        report.AppendLine("frame,in_game,playerloop_ms,scripts_ms,physics_ms,bench_ms,gc_playerloop_b,gc_bench_b,gc_pool_get_b");
+        report.AppendLine("frame,in_game,bullet_time,playerloop_ms,scripts_ms,physics_ms,physics_steps,bench_ms,gc_playerloop_b,gc_bench_b,gc_pool_get_b");
         foreach (var f in frames)
-            report.AppendLine(F("{0},{1},{2:F4},{3:F4},{4:F4},{5:F4},{6},{7},{8}", f.frame, f.inGame ? 1 : 0,
-                f.playerLoopMs, f.scriptsMs, f.physicsMs, f.benchMs, f.gcPlayerLoop, f.gcBench, f.gcPoolGet));
+            report.AppendLine(F("{0},{1},{2},{3:F4},{4:F4},{5:F4},{6},{7:F4},{8},{9},{10}", f.frame, f.inGame ? 1 : 0,
+                f.bulletTime ? 1 : 0, f.playerLoopMs, f.scriptsMs, f.physicsMs, f.physicsSteps, f.benchMs,
+                f.gcPlayerLoop, f.gcBench, f.gcPoolGet));
         File.WriteAllText(Path.Combine(dir, "hotpath-" + label + ".csv"), report.ToString());
 
         var byPath = new StringBuilder("gc_total_b,gc_par_frame_jeu_b,chemin\n");
