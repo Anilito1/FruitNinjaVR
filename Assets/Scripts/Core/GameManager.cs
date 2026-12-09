@@ -162,8 +162,9 @@ public class GameManager : MonoBehaviour
         }
         lastFruitTime = t;
 
-        // Fruit bonus (Part 1) : ses points remplacent ceux d'un fruit normal.
-        FruitController fc = fruit != null ? fruit.GetComponentInParent<FruitController>() : null;
+        // Fruit bonus (Part 1) : ses points remplacent ceux d'un fruit normal. Le Slicer a déjà
+        // rendu le fruit coupé au pool (inactif) : sans includeInactive, le bonus n'était jamais reconnu.
+        FruitController fc = fruit != null ? fruit.GetComponentInParent<FruitController>(true) : null;
         bool isBonus = fc != null && fc.isSpecial;
         AddScore(isBonus ? fc.pointsValue : pointsPerFruit);
         if (isBonus && AudioManager.Instance != null) AudioManager.Instance.PlayScoreBonus();
