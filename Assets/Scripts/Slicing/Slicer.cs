@@ -1,23 +1,14 @@
-using UnityEngine;
-using UnityEngine.InputSystem;
+using System;
 using System.Collections.Generic;
-using System.Linq;
+using UnityEngine;
+using UnityEngine.Rendering;
 
 public class Slicer : MonoBehaviour
 {
-    [Header("Slicing Settings")]
-    public Material capMaterial;
-    public bool enableDebug = false;
-    public bool debugLogCapColor = false;
-    public float gizmoNormalScale = 0.25f;
-
     [Header("Physics Settings")]
     public float sliceForce = 0.3f;
     public float sliceTorque = 0.1f;
     public float slicedMass = 0.5f;
-
-    [Header("Audio")]
-    public bool enableSliceSounds = true;
 
     [Tooltip("Tolérance géométrique pour la détection d'intersections avec le plan")]
     public float epsilon = 1e-5f;
@@ -35,6 +26,64 @@ public class Slicer : MonoBehaviour
     readonly Dictionary<Color, Material> capMaterialCache = new Dictionary<Color, Material>();
     [Tooltip("Stock initial de morceaux. Justification : ~2,9 coupes/s × 2 morceaux × ~2,5 s de chute ≈ 15 morceaux vivants (mesures avant : pic 16) ; 24 couvre les rafales.")]
     public int piecePoolStock = 24;
+
+    // -------------------- zéro allocation par coupe (projet final, L2) --------------------
+    // Les données lues sur le mesh source (vertices, normales, UV, triangles) sont copiées à la
+    // première coupe d'un sharedMesh ; le nom des morceaux, le tag et la couleur de cap à la
+    // première coupe d'un objet source (un fruit poolé revient avec le même nom et le même
+    // matériau). Tous les tampons de travail sont des champs vidés à chaque coupe, sans LINQ
+    // ni closure.
+    sealed class SourceMesh
+    {
+        public Vector3[] vertices;
+        public Vector3[] normals;
+        public Vector2[] uvs;
+        public int[] triangles;
+    }
+
+    sealed class SourceInfo
+    {
+        public string nameA, nameB, tag;
+        public bool hasCapColor;
+        public Color capColor;
+    }
+
+    readonly Dictionary<Mesh, SourceMesh> meshCache = new Dictionary<Mesh, SourceMesh>();
+    readonly Dictionary<GameObject, SourceInfo> sourceCache = new Dictionary<GameObject, SourceInfo>();
+    Vector3[] worldPositions = new Vector3[0];
+    Vector3[] worldNormals = new Vector3[0];
+
+    readonly List<Triangle> surfaceA = new List<Triangle>();
+    readonly List<Triangle> surfaceB = new List<Triangle>();
+    readonly List<Triangle> capsA = new List<Triangle>();
+    readonly List<Triangle> capsB = new List<Triangle>();
+    readonly List<Segment> cutSegments = new List<Segment>();
+
+    readonly VertexData[] posVerts = new VertexData[3];
+    readonly float[] posDists = new float[3];
+    readonly VertexData[] negVerts = new VertexData[3];
+    readonly float[] negDists = new float[3];
+
+    readonly Dictionary<long, int> gridToIndex = new Dictionary<long, int>();
+    readonly List<Vector3> welded = new List<Vector3>();
+    readonly List<Vector2> welded2D = new List<Vector2>();
+    readonly List<List<int>> adjacency = new List<List<int>>();
+    int adjacencyCount;
+    bool[] usedPoints = new bool[0];
+    readonly List<int> loopIds = new List<int>();
+    readonly List<Vector3> ring = new List<Vector3>();
+    readonly List<Vector3> orderedRing = new List<Vector3>();
+    readonly List<float> ringAngles = new List<float>();
+
+    Vector3[] meshVertices = new Vector3[0];
+    Vector3[] meshNormals = new Vector3[0];
+    Vector2[] meshUVs = new Vector2[0];
+    int[] surfaceIndices = new int[0];
+    int[] capIndices = new int[0];
+    readonly Material[] pieceMaterials = new Material[2];
+
+    // Parents de coupe (objets sans MeshFilter) poolés : un parent vide est libre.
+    readonly List<Transform> sliceParents = new List<Transform>();
 
     void Start() => EnsurePiecePool();
 
@@ -77,6 +126,8 @@ public class Slicer : MonoBehaviour
         if (pieceTemplate != null) Destroy(pieceTemplate);
         foreach (var m in capMaterialCache.Values) if (m != null) Destroy(m);
         capMaterialCache.Clear();
+        meshCache.Clear();
+        sourceCache.Clear();
     }
 
     // -------------------- structs internes --------------------
@@ -95,76 +146,24 @@ public class Slicer : MonoBehaviour
         public Vector3 FaceNormal() => Vector3.Cross(b.pos - a.pos, c.pos - a.pos).normalized;
     }
 
-    private class Segment
+    private struct Segment
     {
         public Vector3 p0, p1;
         public Segment(Vector3 a, Vector3 b) { p0 = a; p1 = b; }
     }
 
-    void Update()
-    {
-        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-        {
-            SliceAtMousePosition();
-        }
-    }
-
-    public void SliceFruitVR(GameObject fruit, Vector3 slicePoint, Vector3 sliceNormal)
-    {
-        if (fruit == null) return;
-
-        // NOUVEAU : Son de découpe (optionnel - déjà joué par KatanaSlicer)
-        if (enableSliceSounds && AudioManager.Instance != null)
-        {
-            // Petit son supplémentaire pour le slice réussi
-            AudioManager.Instance.PlayFruitSlice();
-        }
-
-        Color capColor = TrySampleCapColor(fruit);
-        Slice(fruit, slicePoint, sliceNormal, capColor);
-    }
-
     // API publique pour le slicing
     public void Slice(GameObject objectToSlice, Vector3 slicePoint, Vector3 sliceNormal, Color? capColorOverride = null)
     {
-        GameObject a, b;
-        SliceObject(objectToSlice, sliceNormal.normalized, slicePoint, out a, out b, capColorOverride);
+        SliceObject(objectToSlice, sliceNormal.normalized, slicePoint, out _, out _, capColorOverride);
     }
 
-    private void SliceAtMousePosition()
-    {
-        Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
-        if (!Physics.Raycast(ray, out RaycastHit hit)) return;
-
-        if (hit.collider.GetComponent<MeshFilter>() == null && hit.collider.transform.childCount == 0)
-            return;
-
-        Vector3 planeNormal = Vector3.Cross(ray.direction, Vector3.up).normalized;
-        if (planeNormal.sqrMagnitude < 1e-6f) planeNormal = Vector3.right;
-
-        Slice(hit.collider.gameObject, hit.point, planeNormal, TrySampleCapColor(hit.collider.gameObject));
-    }
-
-    // ... [Le reste de votre code Slicer reste EXACTEMENT le même] ...
-    // Toutes les méthodes de slicing, triangulation, etc. restent identiques
-    
-    private Color TrySampleCapColor(GameObject go)
-    {
-        var rend = go.GetComponent<Renderer>();
-        if (rend == null) return Color.gray;
-        return CapColorFromRenderer(rend);
-    }
-
+    // -------------------- couleur de cap --------------------
     private Color CapColorFromRenderer(Renderer rend)
     {
         Color sampledColor = GetColorFromMaterial(rend.sharedMaterial);
         if (IsWhiteColor(sampledColor))
-        {
-            Color nameColor = GetFruitColorByName(rend.gameObject.name);
-            if (enableDebug) 
-                Debug.Log($"[Slicer] Using name-based color for {rend.gameObject.name}: #{ColorUtility.ToHtmlStringRGB(nameColor)}");
-            return nameColor;
-        }
+            return GetFruitColorByName(rend.gameObject.name);
         return sampledColor;
     }
 
@@ -197,95 +196,17 @@ public class Slicer : MonoBehaviour
         return color.r > 0.9f && color.g > 0.9f && color.b > 0.9f;
     }
 
-    private bool HasTexture(Material mat)
-    {
-        return (mat.HasProperty("_MainTex") && mat.GetTexture("_MainTex") != null) ||
-               (mat.HasProperty("_BaseMap") && mat.GetTexture("_BaseMap") != null);
-    }
-
-    private Color SampleTextureColor(Material mat)
-    {
-        try
-        {
-            Texture2D tex = null;
-
-            if (mat.HasProperty("_MainTex")) tex = mat.GetTexture("_MainTex") as Texture2D;
-            if (tex == null && mat.HasProperty("_BaseMap")) tex = mat.GetTexture("_BaseMap") as Texture2D;
-
-            if (tex != null && tex.isReadable)
-            {
-                // Sample le centre de la texture
-                Color centerColor = tex.GetPixel(tex.width / 2, tex.height / 2);
-                Debug.Log($"[Slicer] Sampled texture center: #{ColorUtility.ToHtmlStringRGB(centerColor)}");
-                return centerColor;
-            }
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogWarning($"[Slicer] Texture sampling failed: {e.Message}");
-        }
-
-        return Color.white;
-    }
-
-
-    private bool TryAverageTextureColor(Texture tex, out Color avg)
-    {
-        avg = Color.gray;
-        if (tex == null) return false;
-
-        // Texture2D readable ?
-        if (tex is Texture2D t2d)
-        {
-            try { avg = AverageColor(t2d, 8); return true; } catch { /* non-readable */ }
-        }
-
-        // Fallback GPU : blit → RT 32x32 → ReadPixels
-        try
-        {
-            int W = 32, H = 32;
-            RenderTexture rt = RenderTexture.GetTemporary(W, H, 0, RenderTextureFormat.ARGB32);
-            RenderTexture active = RenderTexture.active;
-            Graphics.Blit(tex, rt);
-            RenderTexture.active = rt;
-
-            Texture2D tmp = new Texture2D(W, H, TextureFormat.RGBA32, false);
-            tmp.ReadPixels(new Rect(0, 0, W, H), 0, 0);
-            tmp.Apply(false, true);
-
-            var px = tmp.GetPixels();
-            float r = 0, g = 0, b = 0, a = 0;
-            for (int i = 0; i < px.Length; i++) { var c = px[i]; r += c.r; g += c.g; b += c.b; a += c.a; }
-            avg = new Color(r / px.Length, g / px.Length, b / px.Length, a / px.Length);
-
-            RenderTexture.active = active;
-            RenderTexture.ReleaseTemporary(rt);
-            return true;
-        }
-        catch { return false; }
-    }
-
-    private Color AverageColor(Texture2D tex, int step)
-    {
-        float r = 0, g = 0, b = 0, a = 0; int n = 0;
-        int w = tex.width, h = tex.height;
-        for (int y = 0; y < h; y += step)
-            for (int x = 0; x < w; x += step)
-            { var c = tex.GetPixel(x, y); r += c.r; g += c.g; b += c.b; a += c.a; n++; }
-        if (n == 0) return Color.gray;
-        return new Color(r / n, g / n, b / n, a / n);
-    }
-
     // -------------------- API publique --------------------
-    
-
     public void SliceObject(GameObject objectToSlice, Vector3 planeNormal, Vector3 planePoint,
                             out GameObject sliceA, out GameObject sliceB, Color? capColorOverride = null)
     {
         sliceA = null; sliceB = null;
 
+        // Un parent de coupe n'est pas recoupé (il serait détruit et sortirait du pool).
+        if (sliceParents.Contains(objectToSlice.transform)) return;
+
         // Parent → regroupe les enfants meshés
-        if (objectToSlice.GetComponent<MeshFilter>() == null && objectToSlice.transform.childCount > 0)
+        if (!objectToSlice.TryGetComponent(out MeshFilter _) && objectToSlice.transform.childCount > 0)
         {
             SliceParentObject(objectToSlice, planeNormal, planePoint, out sliceA, out sliceB);
             return;
@@ -297,37 +218,98 @@ public class Slicer : MonoBehaviour
     private void SliceParentObject(GameObject parent, Vector3 planeNormal, Vector3 planePoint,
                                    out GameObject sliceA, out GameObject sliceB)
     {
-        sliceA = new GameObject(parent.name + "_Slice_A");
-        sliceB = new GameObject(parent.name + "_Slice_B");
+        SourceInfo info = GetSourceInfo(parent);
+        Transform parentA = AcquireSliceParent(null);
+        Transform parentB = AcquireSliceParent(parentA);
+        parentA.name = info.nameA;
+        parentB.name = info.nameB;
 
-        foreach (Transform child in parent.transform)
+        Transform source = parent.transform;
+        for (int i = 0; i < source.childCount; i++)
         {
-            if (child.GetComponent<MeshFilter>() == null) continue;
-            Color childColor = TrySampleCapColor(child.gameObject);
-            SliceSingleObject(child.gameObject, planeNormal, planePoint,
-                              out GameObject a, out GameObject b, childColor);
-            if (a != null) a.transform.SetParent(sliceA.transform, true);
-            if (b != null) b.transform.SetParent(sliceB.transform, true);
+            GameObject child = source.GetChild(i).gameObject;
+            if (!child.TryGetComponent(out MeshFilter _)) continue;
+            SliceSingleObject(child, planeNormal, planePoint, out GameObject a, out GameObject b, null);
+            if (a != null) a.transform.SetParent(parentA, true);
+            if (b != null) b.transform.SetParent(parentB, true);
         }
 
-        if (sliceA.transform.childCount == 0) { Destroy(sliceA); sliceA = null; }
-        if (sliceB.transform.childCount == 0) { Destroy(sliceB); sliceB = null; }
+        // Un parent resté vide retourne de lui-même au stock (libre dès que childCount == 0).
+        sliceA = parentA.childCount > 0 ? parentA.gameObject : null;
+        sliceB = parentB.childCount > 0 ? parentB.gameObject : null;
         ReturnSource(parent);
+    }
+
+    private Transform AcquireSliceParent(Transform exclude)
+    {
+        for (int i = sliceParents.Count - 1; i >= 0; i--)
+        {
+            Transform t = sliceParents[i];
+            if (t == null) { sliceParents.RemoveAt(i); continue; }
+            if (t != exclude && t.childCount == 0) return t;
+        }
+        Transform created = new GameObject("SliceParent").transform;
+        sliceParents.Add(created);
+        return created;
     }
 
     // Pooling (Part 2, Task 1) : le fruit source RENTRE AU POOL au lieu d'être détruit.
     // Ses données de jeu seront réinitialisées à sa prochaine réactivation (OnEnable).
     void ReturnSource(GameObject go)
     {
-        var po = go.GetComponent<PooledObject>();
-        if (po != null)
-        {
+        if (go.TryGetComponent(out PooledObject po))
             po.ReturnToPool();
-        }
         else
         {
+            sourceCache.Remove(go);
             Destroy(go);
         }
+    }
+
+    // -------------------- cache par sharedMesh --------------------
+    private SourceMesh GetSourceMesh(Mesh source)
+    {
+        if (meshCache.TryGetValue(source, out SourceMesh data)) return data;
+        if (!source.isReadable) { Debug.LogError($"Mesh '{source.name}' is not readable! Activez Read/Write."); return null; }
+
+        var verts = source.vertices;
+        var norms = source.normals;
+        var uvs = source.uv;
+        var tris = new List<int>();
+        var subMesh = new List<int>();
+        for (int sm = 0; sm < source.subMeshCount; sm++)
+        {
+            source.GetTriangles(subMesh, sm);
+            tris.AddRange(subMesh);
+        }
+
+        data = new SourceMesh
+        {
+            vertices = verts,
+            normals = norms.Length == verts.Length ? norms : new Vector3[verts.Length],
+            uvs = uvs.Length == verts.Length ? uvs : new Vector2[verts.Length],
+            triangles = tris.ToArray(),
+        };
+        meshCache[source] = data;
+        return data;
+    }
+
+    private SourceInfo GetSourceInfo(GameObject go)
+    {
+        if (sourceCache.TryGetValue(go, out SourceInfo info)) return info;
+        info = new SourceInfo { nameA = go.name + "_Slice_A", nameB = go.name + "_Slice_B", tag = go.tag };
+        sourceCache[go] = info;
+        return info;
+    }
+
+    private Color CapColor(SourceInfo info, Renderer renderer)
+    {
+        if (!info.hasCapColor)
+        {
+            info.capColor = CapColorFromRenderer(renderer);
+            info.hasCapColor = true;
+        }
+        return info.capColor;
     }
 
     // -------------------- cœur de découpe --------------------
@@ -336,62 +318,70 @@ public class Slicer : MonoBehaviour
     {
         sliceA = null; sliceB = null;
 
-        // AJOUT: Vérifier si l'objet est déjà un morceau coupé
-        if (go.name.Contains("_Slice_"))
-        {
-            Debug.LogWarning($"⚠️ Tentative de découpe d'un morceau déjà coupé: {go.name}");
-            return;
-        }
+        // Un morceau déjà coupé n'est pas recoupé.
+        if (go.TryGetComponent(out SlicedPiece _)) return;
 
-        var mf = go.GetComponent<MeshFilter>();
-        var renderer = go.GetComponent<Renderer>();
-        if (mf == null || renderer == null || mf.sharedMesh == null) return;
+        if (!go.TryGetComponent(out MeshFilter mf) || !go.TryGetComponent(out Renderer renderer) || mf.sharedMesh == null) return;
 
-        Mesh source = mf.sharedMesh;
-        if (!source.isReadable) { Debug.LogError($"Mesh '{source.name}' is not readable! Activez Read/Write."); return; }
+        SourceMesh data = GetSourceMesh(mf.sharedMesh);
+        if (data == null) return;
+        SourceInfo info = GetSourceInfo(go);
 
         Plane plane = new Plane(planeNormal, planePoint);
 
-        var verts = source.vertices;
-        var norms = (source.normals != null && source.normals.Length == verts.Length) ? source.normals : new Vector3[verts.Length];
-        var uvs = (source.uv != null && source.uv.Length == verts.Length) ? source.uv : Enumerable.Repeat(Vector2.zero, verts.Length).ToArray();
-
-        // Concatène tous les submeshes
-        List<int> allTris = new List<int>();
-        for (int sm = 0; sm < source.subMeshCount; sm++) allTris.AddRange(source.GetTriangles(sm));
+        // Passage en monde une fois par sommet (et non par coin de triangle). Pas de
+        // TransformPoints en lot : ses arrondis diffèrent au dernier bit et feraient basculer
+        // de côté un triangle posé sur le plan (classification à epsilon près).
+        int vertexCount = data.vertices.Length;
+        EnsureCapacity(ref worldPositions, vertexCount);
+        EnsureCapacity(ref worldNormals, vertexCount);
+        Transform t = go.transform;
+        for (int i = 0; i < vertexCount; i++)
+        {
+            worldPositions[i] = t.TransformPoint(data.vertices[i]);
+            worldNormals[i] = t.TransformDirection(data.normals[i]).normalized;
+        }
 
         Material surfaceMat = renderer.sharedMaterial;
-        Material capMatInstance = MakeCapMaterial(capColorOverride ?? CapColorFromRenderer(renderer), renderer.sharedMaterial);
+        Material capMatInstance = MakeCapMaterial(capColorOverride ?? CapColor(info, renderer));
 
-        List<Triangle> A_surface = new List<Triangle>();
-        List<Triangle> B_surface = new List<Triangle>();
-        List<Segment> cutSegments = new List<Segment>();
+        surfaceA.Clear();
+        surfaceB.Clear();
+        cutSegments.Clear();
 
-        for (int i = 0; i < allTris.Count; i += 3)
+        int[] tris = data.triangles;
+        Vector2[] uvs = data.uvs;
+        for (int i = 0; i < tris.Length; i += 3)
         {
-            int i0 = allTris[i]; int i1 = allTris[i + 1]; int i2 = allTris[i + 2];
+            int i0 = tris[i]; int i1 = tris[i + 1]; int i2 = tris[i + 2];
 
-            VertexData v0 = new VertexData(go.transform.TransformPoint(verts[i0]), go.transform.TransformDirection(norms[i0]).normalized, uvs[i0]);
-            VertexData v1 = new VertexData(go.transform.TransformPoint(verts[i1]), go.transform.TransformDirection(norms[i1]).normalized, uvs[i1]);
-            VertexData v2 = new VertexData(go.transform.TransformPoint(verts[i2]), go.transform.TransformDirection(norms[i2]).normalized, uvs[i2]);
+            VertexData v0 = new VertexData(worldPositions[i0], worldNormals[i0], uvs[i0]);
+            VertexData v1 = new VertexData(worldPositions[i1], worldNormals[i1], uvs[i1]);
+            VertexData v2 = new VertexData(worldPositions[i2], worldNormals[i2], uvs[i2]);
 
             Vector3 originalN = Vector3.Cross(v1.pos - v0.pos, v2.pos - v0.pos).normalized;
 
-            ClassifyAndSliceTriangle(plane, v0, v1, v2, originalN, A_surface, B_surface, cutSegments);
+            ClassifyAndSliceTriangle(plane, v0, v1, v2, originalN);
         }
 
         // Caps (boucles soudées → éventail)
-        BuildCapsFromSegments(cutSegments, planeNormal, planePoint, out List<Triangle> A_caps, out List<Triangle> B_caps);
+        BuildCapsFromSegments(planeNormal, planePoint);
 
         // Meshes
-        sliceA = BuildMesh(go, A_surface, A_caps, surfaceMat, capMatInstance, go.name + "_Slice_A");
-        sliceB = BuildMesh(go, B_surface, B_caps, surfaceMat, capMatInstance, go.name + "_Slice_B");
+        sliceA = BuildMesh(go, surfaceA, capsA, surfaceMat, capMatInstance, info.nameA, info.tag);
+        sliceB = BuildMesh(go, surfaceB, capsB, surfaceMat, capMatInstance, info.nameB, info.tag);
 
         // Physique
-        SetupSlicedPhysics(sliceA, go, planeNormal);
-        SetupSlicedPhysics(sliceB, go, -planeNormal);
+        SetupSlicedPhysics(sliceA, planeNormal);
+        SetupSlicedPhysics(sliceB, -planeNormal);
 
         ReturnSource(go);
+    }
+
+    static void EnsureCapacity<T>(ref T[] buffer, int size)
+    {
+        if (buffer.Length >= size) return;
+        buffer = new T[Mathf.NextPowerOfTwo(size)];
     }
 
     private void AddTriangleAligned(List<Triangle> dst, Triangle t, Vector3 referenceNormal)
@@ -401,8 +391,7 @@ public class Slicer : MonoBehaviour
         else dst.Add(t);
     }
 
-    private void ClassifyAndSliceTriangle(Plane plane, VertexData v0, VertexData v1, VertexData v2, Vector3 originalN,
-                                          List<Triangle> sideA, List<Triangle> sideB, List<Segment> cutSegments)
+    private void ClassifyAndSliceTriangle(Plane plane, VertexData v0, VertexData v1, VertexData v2, Vector3 originalN)
     {
         float d0 = plane.GetDistanceToPoint(v0.pos);
         float d1 = plane.GetDistanceToPoint(v1.pos);
@@ -410,50 +399,50 @@ public class Slicer : MonoBehaviour
 
         int s0 = SignWithEps(d0), s1 = SignWithEps(d1), s2 = SignWithEps(d2);
 
-        if (s0 >= 0 && s1 >= 0 && s2 >= 0) { AddTriangleAligned(sideA, new Triangle(v0, v1, v2), originalN); return; }
-        if (s0 <= 0 && s1 <= 0 && s2 <= 0) { AddTriangleAligned(sideB, new Triangle(v0, v1, v2), originalN); return; }
+        if (s0 >= 0 && s1 >= 0 && s2 >= 0) { AddTriangleAligned(surfaceA, new Triangle(v0, v1, v2), originalN); return; }
+        if (s0 <= 0 && s1 <= 0 && s2 <= 0) { AddTriangleAligned(surfaceB, new Triangle(v0, v1, v2), originalN); return; }
 
-        List<VertexData> pos = new List<VertexData>(); List<float> posD = new List<float>();
-        List<VertexData> neg = new List<VertexData>(); List<float> negD = new List<float>();
+        int posCount = 0, negCount = 0;
+        Split(v0, d0, ref posCount, ref negCount);
+        Split(v1, d1, ref posCount, ref negCount);
+        Split(v2, d2, ref posCount, ref negCount);
 
-        void push(VertexData v, float d) { if (d >= 0) { pos.Add(v); posD.Add(d); } else { neg.Add(v); negD.Add(d); } }
-        push(v0, d0); push(v1, d1); push(v2, d2);
-
-        if (pos.Count == 2 && neg.Count == 1)
+        if (posCount == 2 && negCount == 1)
         {
-            VertexData va = pos[0]; float da = posD[0];
-            VertexData vb = pos[1]; float db = posD[1];
-            VertexData vc = neg[0]; float dc = negD[0];
+            VertexData va = posVerts[0]; float da = posDists[0];
+            VertexData vb = posVerts[1]; float db = posDists[1];
+            VertexData vc = negVerts[0]; float dc = negDists[0];
 
             VertexData i1 = LerpEdge(vc, va, dc, da);
             VertexData i2 = LerpEdge(vc, vb, dc, db);
 
-            AddTriangleAligned(sideA, new Triangle(va, vb, i2), originalN);
-            AddTriangleAligned(sideA, new Triangle(va, i2, i1), originalN);
-            AddTriangleAligned(sideB, new Triangle(vc, i1, i2), originalN);
+            AddTriangleAligned(surfaceA, new Triangle(va, vb, i2), originalN);
+            AddTriangleAligned(surfaceA, new Triangle(va, i2, i1), originalN);
+            AddTriangleAligned(surfaceB, new Triangle(vc, i1, i2), originalN);
 
             cutSegments.Add(new Segment(i1.pos, i2.pos));
         }
-        else if (pos.Count == 1 && neg.Count == 2)
+        else if (posCount == 1 && negCount == 2)
         {
-            VertexData va = neg[0]; float da = negD[0];
-            VertexData vb = neg[1]; float db = negD[1];
-            VertexData vc = pos[0]; float dc = posD[0];
+            VertexData va = negVerts[0]; float da = negDists[0];
+            VertexData vb = negVerts[1]; float db = negDists[1];
+            VertexData vc = posVerts[0]; float dc = posDists[0];
 
             VertexData i1 = LerpEdge(vc, va, dc, da);
             VertexData i2 = LerpEdge(vc, vb, dc, db);
 
-            AddTriangleAligned(sideB, new Triangle(va, i1, vb), originalN);
-            AddTriangleAligned(sideB, new Triangle(vb, i1, i2), originalN);
-            AddTriangleAligned(sideA, new Triangle(vc, i2, i1), originalN);
+            AddTriangleAligned(surfaceB, new Triangle(va, i1, vb), originalN);
+            AddTriangleAligned(surfaceB, new Triangle(vb, i1, i2), originalN);
+            AddTriangleAligned(surfaceA, new Triangle(vc, i2, i1), originalN);
 
             cutSegments.Add(new Segment(i1.pos, i2.pos));
         }
-        else
-        {
-            if (s0 >= 0 || s1 >= 0 || s2 >= 0) AddTriangleAligned(sideA, new Triangle(v0, v1, v2), originalN);
-            else AddTriangleAligned(sideB, new Triangle(v0, v1, v2), originalN);
-        }
+    }
+
+    private void Split(VertexData v, float d, ref int posCount, ref int negCount)
+    {
+        if (d >= 0) { posVerts[posCount] = v; posDists[posCount] = d; posCount++; }
+        else { negVerts[negCount] = v; negDists[negCount] = d; negCount++; }
     }
 
     private int SignWithEps(float d) => d > epsilon ? 1 : (d < -epsilon ? -1 : 0);
@@ -468,12 +457,11 @@ public class Slicer : MonoBehaviour
     }
 
     // -------------------- reconstruction des caps --------------------
-    private void BuildCapsFromSegments(List<Segment> segments, Vector3 planeNormal, Vector3 planePoint,
-                                   out List<Triangle> capA, out List<Triangle> capB)
+    private void BuildCapsFromSegments(Vector3 planeNormal, Vector3 planePoint)
     {
-        capA = new List<Triangle>();
-        capB = new List<Triangle>();
-        if (segments == null || segments.Count == 0) return;
+        capsA.Clear();
+        capsB.Clear();
+        if (cutSegments.Count == 0) return;
 
         // Base (u,v) du plan pour projeter en 2D
         Vector3 u = Vector3.Cross(planeNormal, Vector3.up);
@@ -481,189 +469,185 @@ public class Slicer : MonoBehaviour
         u.Normalize();
         Vector3 v = Vector3.Cross(planeNormal, u);
 
-        // Taille de tolérance adaptée à l'échelle (0.05% du rayon)
+        // Taille de tolérance adaptée à l'échelle (0.05% du rayon). Mathf.Max à 2 arguments :
+        // la surcharge à 3 arguments prend un params float[] alloué à chaque appel.
         float scaleRef = 0.0f;
-        foreach (var s in segments) { scaleRef = Mathf.Max(scaleRef, (s.p0 - planePoint).magnitude, (s.p1 - planePoint).magnitude); }
+        for (int i = 0; i < cutSegments.Count; i++)
+        {
+            Segment s = cutSegments[i];
+            scaleRef = Mathf.Max(scaleRef, Mathf.Max((s.p0 - planePoint).magnitude, (s.p1 - planePoint).magnitude));
+        }
         float tol = Mathf.Max(1e-4f, scaleRef * 5e-4f);     // monde
         float tol2 = tol * tol;
 
         // Quantization pour souder (on projette en 2D puis on arrondit)
         float q = tol * 2f; // taille de cellule de quantization
-        Dictionary<(int, int), int> gridToIndex = new Dictionary<(int, int), int>();
-        List<Vector3> welded = new List<Vector3>();         // points soudés (monde)
-        List<Vector2> welded2D = new List<Vector2>();       // leurs coords projetées (2D)
+        gridToIndex.Clear();
+        welded.Clear();
+        welded2D.Clear();
+        adjacencyCount = 0;
 
-        int Weld(Vector3 p)
+        // Graphe non orienté : pour chaque point, ses voisins dans l'ordre d'insertion
+        // (même ordre de parcours que le HashSet d'origine, sans suppression).
+        for (int i = 0; i < cutSegments.Count; i++)
         {
-            Vector3 d = p - planePoint;
-            float px = Vector3.Dot(d, u);
-            float py = Vector3.Dot(d, v);
-            int gx = Mathf.RoundToInt(px / q);
-            int gy = Mathf.RoundToInt(py / q);
-            var key = (gx, gy);
-
-            if (gridToIndex.TryGetValue(key, out int idx))
-            {
-                // si proche, réutilise
-                if ((welded[idx] - p).sqrMagnitude <= tol2) return idx;
-            }
-
-            int ni = welded.Count;
-            welded.Add(p);
-            welded2D.Add(new Vector2(px, py));
-            gridToIndex[key] = ni;
-            return ni;
-        }
-
-        // Graphe non orienté : pour chaque point, la liste de ses voisins
-        List<HashSet<int>> adj = new List<HashSet<int>>();
-
-        void EnsureAdjSize(int n)
-        {
-            while (adj.Count < n) adj.Add(new HashSet<int>());
-        }
-
-        foreach (var s in segments)
-        {
-            int a = Weld(s.p0);
-            int b = Weld(s.p1);
+            Segment s = cutSegments[i];
+            int a = Weld(s.p0, planePoint, u, v, q, tol2);
+            int b = Weld(s.p1, planePoint, u, v, q, tol2);
             if (a == b) continue;
-            EnsureAdjSize(Mathf.Max(a, b) + 1);
-            adj[a].Add(b);
-            adj[b].Add(a);
+            EnsureAdjacency(Mathf.Max(a, b) + 1);
+            AddNeighbor(adjacency[a], b);
+            AddNeighbor(adjacency[b], a);
         }
 
         // Extraire tous les cycles fermés
-        bool[] used = new bool[welded.Count];
+        int pointCount = welded.Count;
+        EnsureCapacity(ref usedPoints, pointCount);
+        Array.Clear(usedPoints, 0, pointCount);
 
-        for (int start = 0; start < welded.Count; start++)
+        for (int start = 0; start < pointCount; start++)
         {
-            if (adj.Count <= start || adj[start].Count == 0) continue;
-            if (used[start]) continue;
+            if (adjacencyCount <= start || adjacency[start].Count == 0) continue;
+            if (usedPoints[start]) continue;
 
             // Suivi d'un cycle en choisissant à chaque fois le voisin le "plus angulairement proche"
-            List<int> loop = new List<int>();
+            loopIds.Clear();
             int current = start;
             int prev = -1;
 
             // On tente d'avancer jusqu'à ce qu'on revienne au point de départ
             for (int safety = 0; safety < 4096; safety++)
             {
-                loop.Add(current);
-                used[current] = true;
+                loopIds.Add(current);
+                usedPoints[current] = true;
 
-                // Choisir prochain voisin
+                List<int> neighbors = adjacency[current];
                 int next = -1;
-                if (adj[current].Count == 0) break;
+                if (neighbors.Count == 0) break;
 
                 if (prev < 0)
                 {
                     // 1er pas : prends n'importe quel voisin
-                    next = adj[current].First();
+                    next = neighbors[0];
                 }
                 else
                 {
                     // Choisir le voisin le plus "dans la continuité" (max cos angle en 2D)
-                    Vector2 a = welded2D[current] - welded2D[prev];
+                    Vector2 dirIn = welded2D[current] - welded2D[prev];
                     float bestDot = -999f;
-                    foreach (var nb in adj[current])
+                    for (int k = 0; k < neighbors.Count; k++)
                     {
+                        int nb = neighbors[k];
                         if (nb == prev) continue;
-                        Vector2 b = welded2D[nb] - welded2D[current];
-                        float dot = Vector2.Dot(a.normalized, b.normalized);
+                        Vector2 dirOut = welded2D[nb] - welded2D[current];
+                        float dot = Vector2.Dot(dirIn.normalized, dirOut.normalized);
                         if (dot > bestDot) { bestDot = dot; next = nb; }
                     }
                     if (next < 0) next = prev; // cul-de-sac
                 }
 
                 // Si on se ferme (proche du départ), on a un cycle
-                if (next >= 0 && (welded[next] - welded[start]).sqrMagnitude <= tol2 && loop.Count >= 3)
+                if (next >= 0 && (welded[next] - welded[start]).sqrMagnitude <= tol2 && loopIds.Count >= 3)
                 {
-                    // Construire le contour final en monde
-                    List<Vector3> ring = new List<Vector3>();
-                    foreach (var id in loop) ring.Add(welded[id]);
-                    TriangulateCapLoop(ring, planeNormal, planePoint, capA, capB);
+                    ring.Clear();
+                    for (int k = 0; k < loopIds.Count; k++) ring.Add(welded[loopIds[k]]);
+                    TriangulateCapLoop(planeNormal, u, v);
                     break;
                 }
 
                 // Avancer
-                if (next < 0 || adj[current].Count == 1) break; // pas de boucle
-                int tmp = current; current = next; prev = tmp;
+                if (next < 0 || neighbors.Count == 1) break; // pas de boucle
+                prev = current;
+                current = next;
             }
         }
     }
 
-
-    private void TriangulateCapLoop(List<Vector3> loopWorld, Vector3 planeNormal, Vector3 planePoint,
-                                List<Triangle> capA, List<Triangle> capB)
+    private int Weld(Vector3 p, Vector3 planePoint, Vector3 u, Vector3 v, float q, float tol2)
     {
-        if (loopWorld == null || loopWorld.Count < 3) return;
+        Vector3 d = p - planePoint;
+        float px = Vector3.Dot(d, u);
+        float py = Vector3.Dot(d, v);
+        int gx = Mathf.RoundToInt(px / q);
+        int gy = Mathf.RoundToInt(py / q);
+        long key = ((long)gx << 32) | (uint)gy;
 
-        // Base 2D du plan
-        Vector3 u = Vector3.Cross(planeNormal, Vector3.up);
-        if (u.sqrMagnitude < 1e-6f) u = Vector3.Cross(planeNormal, Vector3.right);
-        u.Normalize();
-        Vector3 v = Vector3.Cross(planeNormal, u);
+        // si proche, réutilise
+        if (gridToIndex.TryGetValue(key, out int idx) && (welded[idx] - p).sqrMagnitude <= tol2) return idx;
+
+        int ni = welded.Count;
+        welded.Add(p);
+        welded2D.Add(new Vector2(px, py));
+        gridToIndex[key] = ni;
+        return ni;
+    }
+
+    private void EnsureAdjacency(int n)
+    {
+        while (adjacencyCount < n)
+        {
+            if (adjacencyCount < adjacency.Count) adjacency[adjacencyCount].Clear();
+            else adjacency.Add(new List<int>(4));
+            adjacencyCount++;
+        }
+    }
+
+    static void AddNeighbor(List<int> neighbors, int id)
+    {
+        if (!neighbors.Contains(id)) neighbors.Add(id);
+    }
+
+    private void TriangulateCapLoop(Vector3 planeNormal, Vector3 u, Vector3 v)
+    {
+        if (ring.Count < 3) return;
 
         // Centre géométrique
         Vector3 center = Vector3.zero;
-        foreach (var p in loopWorld) center += p;
-        center /= loopWorld.Count;
+        for (int i = 0; i < ring.Count; i++) center += ring[i];
+        center /= ring.Count;
 
-        // Ordonner par angle en 2D autour du centre
-        var ordered = loopWorld
-            .Select(p => new { p, ang = Mathf.Atan2(Vector3.Dot(p - center, v), Vector3.Dot(p - center, u)) })
-            .OrderBy(t => t.ang)
-            .Select(t => t.p)
-            .ToList();
+        // Ordonner par angle en 2D autour du centre (tri par insertion stable, comme OrderBy)
+        orderedRing.Clear();
+        ringAngles.Clear();
+        for (int i = 0; i < ring.Count; i++)
+        {
+            Vector3 p = ring[i];
+            float ang = Mathf.Atan2(Vector3.Dot(p - center, v), Vector3.Dot(p - center, u));
+            int j = ringAngles.Count;
+            while (j > 0 && ringAngles[j - 1] > ang) j--;
+            ringAngles.Insert(j, ang);
+            orderedRing.Insert(j, p);
+        }
 
         VertexData c = new VertexData(center, planeNormal, Vector2.zero);
-        for (int i = 0; i < ordered.Count; i++)
+        for (int i = 0; i < orderedRing.Count; i++)
         {
-            var a = new VertexData(ordered[i], planeNormal, Vector2.zero);
-            var b = new VertexData(ordered[(i + 1) % ordered.Count], planeNormal, Vector2.zero);
-            capA.Add(new Triangle(c, a, b));   // face 1
-            capB.Add(new Triangle(c, b, a));   // face 2 (inversée)
+            var a = new VertexData(orderedRing[i], planeNormal, Vector2.zero);
+            var b = new VertexData(orderedRing[(i + 1) % orderedRing.Count], planeNormal, Vector2.zero);
+            capsA.Add(new Triangle(c, a, b));   // face 1
+            capsB.Add(new Triangle(c, b, a));   // face 2 (inversée)
         }
     }
 
     // -------------------- construction mesh --------------------
     private GameObject BuildMesh(GameObject original, List<Triangle> surface, List<Triangle> caps,
-                                 Material surfaceMat, Material capMat, string name)
+                                 Material surfaceMat, Material capMat, string name, string tag)
     {
-        if ((surface == null || surface.Count == 0) && (caps == null || caps.Count == 0)) return null;
+        if (surface.Count == 0 && caps.Count == 0) return null;
 
         // Pooling (Part 2, Task 2) : instance réutilisée ; le Mesh existant est réécrit plus bas.
         EnsurePiecePool();
-        GameObject go = piecePool.Get(original.transform.position, original.transform.rotation);
-        MeshFilter mf;
-        MeshRenderer mr;
-        if (go != null)
-        {
-            go.name = name;
-            go.tag = original.tag;
-            go.layer = original.layer;
-            go.transform.localScale = original.transform.localScale;
-            mf = go.GetComponent<MeshFilter>();
-            mr = go.GetComponent<MeshRenderer>();
-        }
-        else
-        {
-            // Plafond du pool atteint (ne devrait pas arriver) : chemin historique.
-            go = new GameObject(name);
-            go.tag = original.tag;
-            go.layer = original.layer;
-            go.transform.SetPositionAndRotation(original.transform.position, original.transform.rotation);
-            go.transform.localScale = original.transform.localScale;
-            mf = go.AddComponent<MeshFilter>();
-            mr = go.AddComponent<MeshRenderer>();
-            go.AddComponent<SlicedPiece>();
-            InitializePiece(go);
-        }
+        Transform source = original.transform;
+        GameObject go = piecePool.Get(source.position, source.rotation);
+        go.name = name;
+        go.tag = tag;
+        go.layer = original.layer;
+        Transform t = go.transform;
+        t.localScale = source.localScale;
+        var mf = go.GetComponent<MeshFilter>();
 
         Mesh mesh = mf.sharedMesh;
-        bool reuseMesh = mesh != null && mesh.name == "SlicedPieceMesh";
-        if (reuseMesh)
+        if (mesh != null)
         {
             mesh.Clear(); // réutilisation du même Mesh (pas de nouvelle allocation GPU)
         }
@@ -672,45 +656,31 @@ public class Slicer : MonoBehaviour
             mesh = new Mesh();
             mesh.name = "SlicedPieceMesh";
         }
-        mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
 
-        List<Vector3> vertices = new List<Vector3>();
-        List<Vector3> normals = new List<Vector3>();
-        List<Vector2> uv0 = new List<Vector2>();
-        List<int> idxSurface = new List<int>();
-        List<int> idxCaps = new List<int>();
+        int vertexCount = (surface.Count + caps.Count) * 3;
+        mesh.indexFormat = vertexCount > ushort.MaxValue ? IndexFormat.UInt32 : IndexFormat.UInt16;
+        EnsureCapacity(ref meshVertices, vertexCount);
+        EnsureCapacity(ref meshNormals, vertexCount);
+        EnsureCapacity(ref meshUVs, vertexCount);
+        EnsureCapacity(ref surfaceIndices, surface.Count * 3);
+        EnsureCapacity(ref capIndices, caps.Count * 3);
 
-        bool negativeScale = (go.transform.lossyScale.x * go.transform.lossyScale.y * go.transform.lossyScale.z) < 0f;
+        bool negativeScale = (t.lossyScale.x * t.lossyScale.y * t.lossyScale.z) < 0f;
+        int count = PushTriangles(surface, surfaceIndices, 0, negativeScale);
+        PushTriangles(caps, capIndices, count, negativeScale);
 
-        void PushTriangle(Triangle t, List<int> idxCollector)
-        {
-            int baseIndex = vertices.Count;
+        // Retour en local du morceau, en lot : les arrondis peuvent différer au dernier bit de
+        // InverseTransformPoint par sommet, sans effet sur la topologie (déjà fixée ci-dessus).
+        t.InverseTransformPoints(new Span<Vector3>(meshVertices, 0, vertexCount));
+        t.InverseTransformDirections(new Span<Vector3>(meshNormals, 0, vertexCount));
+        for (int i = 0; i < vertexCount; i++) meshNormals[i] = meshNormals[i].normalized;
 
-            vertices.Add(go.transform.InverseTransformPoint(t.a.pos));
-            vertices.Add(go.transform.InverseTransformPoint(t.b.pos));
-            vertices.Add(go.transform.InverseTransformPoint(t.c.pos));
-
-            normals.Add(go.transform.InverseTransformDirection(t.a.normal).normalized);
-            normals.Add(go.transform.InverseTransformDirection(t.b.normal).normalized);
-            normals.Add(go.transform.InverseTransformDirection(t.c.normal).normalized);
-
-            uv0.Add(t.a.uv); uv0.Add(t.b.uv); uv0.Add(t.c.uv);
-
-            if (negativeScale)
-            { idxCollector.Add(baseIndex); idxCollector.Add(baseIndex + 2); idxCollector.Add(baseIndex + 1); }
-            else
-            { idxCollector.Add(baseIndex); idxCollector.Add(baseIndex + 1); idxCollector.Add(baseIndex + 2); }
-        }
-
-        if (surface != null) foreach (var t in surface) PushTriangle(t, idxSurface);
-        if (caps != null) foreach (var t in caps) PushTriangle(t, idxCaps);
-
-        mesh.SetVertices(vertices);
-        mesh.SetNormals(normals);
-        mesh.SetUVs(0, uv0);
+        mesh.SetVertices(meshVertices, 0, vertexCount);
+        mesh.SetNormals(meshNormals, 0, vertexCount);
+        mesh.SetUVs(0, meshUVs, 0, vertexCount);
         mesh.subMeshCount = 2;
-        mesh.SetTriangles(idxSurface, 0, true);
-        mesh.SetTriangles(idxCaps, 1, true);
+        mesh.SetTriangles(surfaceIndices, 0, surface.Count * 3, 0, true);
+        mesh.SetTriangles(capIndices, 0, caps.Count * 3, 1, true);
         mesh.RecalculateBounds();
 
         mf.sharedMesh = mesh;
@@ -720,16 +690,37 @@ public class Slicer : MonoBehaviour
             dissolve.StartDissolve();
         }
         else
-            mr.sharedMaterials = new[] { surfaceMat, capMat };
+        {
+            pieceMaterials[0] = surfaceMat;
+            pieceMaterials[1] = capMat;
+            go.GetComponent<MeshRenderer>().sharedMaterials = pieceMaterials;
+        }
         return go;
     }
 
-    // -------------------- matériau cap --------------------
-    private Material MakeCapMaterial(Color? capColor, Material fruitMat)
+    // Écrit les sommets en monde ; les index de chaque sous-mesh partent de 0 dans leur tableau.
+    private int PushTriangles(List<Triangle> triangles, int[] indices, int baseVertex, bool negativeScale)
     {
-        // ⭐ FORCER la couleur calculée du fruit - ignorer capMaterial de l'inspecteur
-        Color finalColor = capColor ?? Color.gray;
+        int vi = baseVertex;
+        for (int i = 0; i < triangles.Count; i++)
+        {
+            Triangle tri = triangles[i];
+            meshVertices[vi] = tri.a.pos; meshVertices[vi + 1] = tri.b.pos; meshVertices[vi + 2] = tri.c.pos;
+            meshNormals[vi] = tri.a.normal; meshNormals[vi + 1] = tri.b.normal; meshNormals[vi + 2] = tri.c.normal;
+            meshUVs[vi] = tri.a.uv; meshUVs[vi + 1] = tri.b.uv; meshUVs[vi + 2] = tri.c.uv;
 
+            int k = i * 3;
+            indices[k] = vi;
+            indices[k + 1] = negativeScale ? vi + 2 : vi + 1;
+            indices[k + 2] = negativeScale ? vi + 1 : vi + 2;
+            vi += 3;
+        }
+        return vi;
+    }
+
+    // -------------------- matériau cap --------------------
+    private Material MakeCapMaterial(Color finalColor)
+    {
         // Pooling (Part 2, Task 2) : cache PAR COULEUR — les couleurs de cap viennent d'une
         // palette fixe (couleurs des fruits), donc quelques matériaux partagés au lieu d'un
         // new Material par coupe. Détruits uniquement à la fin (OnDestroy du Slicer).
@@ -752,36 +743,29 @@ public class Slicer : MonoBehaviour
         if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", null);
 
         // Rendre double-face
-        if (m.HasProperty("_Cull")) m.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
-        if (m.HasProperty("_CullMode")) m.SetInt("_CullMode", (int)UnityEngine.Rendering.CullMode.Off);
-
-        // Debug
-        if (debugLogCapColor)
-            Debug.Log($"[Slicer] Final cap color: #{ColorUtility.ToHtmlStringRGB(finalColor)}");
+        if (m.HasProperty("_Cull")) m.SetInt("_Cull", (int)CullMode.Off);
+        if (m.HasProperty("_CullMode")) m.SetInt("_CullMode", (int)CullMode.Off);
 
         return m;
     }
+
     // -------------------- physique --------------------
-    private void SetupSlicedPhysics(GameObject slice, GameObject original, Vector3 forceDirection)
+    private void SetupSlicedPhysics(GameObject slice, Vector3 forceDirection)
     {
         if (slice == null) return;
 
         // Pooling (Part 2) : les composants physique sont RÉUTILISÉS, plus d'AddComponent
         // par coupe. Un seul collider primitif actif par morceau, reconfiguré selon la forme.
-        var sphere = slice.GetComponent<SphereCollider>();
-        if (sphere == null) sphere = slice.AddComponent<SphereCollider>();
-        var capsule = slice.GetComponent<CapsuleCollider>();
-        if (capsule == null) capsule = slice.AddComponent<CapsuleCollider>();
-        var box = slice.GetComponent<BoxCollider>();
-        if (box == null) box = slice.AddComponent<BoxCollider>();
+        if (!slice.TryGetComponent(out SphereCollider sphere)) sphere = slice.AddComponent<SphereCollider>();
+        if (!slice.TryGetComponent(out CapsuleCollider capsule)) capsule = slice.AddComponent<CapsuleCollider>();
+        if (!slice.TryGetComponent(out BoxCollider box)) box = slice.AddComponent<BoxCollider>();
 
         Collider active = ConfigureOptimalCollider(slice, sphere, capsule, box);
         sphere.enabled = active == sphere;
         capsule.enabled = active == capsule;
         box.enabled = active == box;
 
-        var rb = slice.GetComponent<Rigidbody>();
-        if (rb == null) rb = slice.AddComponent<Rigidbody>();
+        if (!slice.TryGetComponent(out Rigidbody rb)) rb = slice.AddComponent<Rigidbody>();
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
         rb.isKinematic = false;
@@ -789,26 +773,20 @@ public class Slicer : MonoBehaviour
         rb.useGravity = true;
         rb.mass = slicedMass;
 
-        // UTILISATION DES NOUVELLES VARIABLES POUR UN MOUVEMENT DOUX
         rb.AddForce(forceDirection.normalized * sliceForce, ForceMode.Impulse);
-        rb.AddTorque(Random.insideUnitSphere * sliceTorque, ForceMode.Impulse);
+        rb.AddTorque(UnityEngine.Random.insideUnitSphere * sliceTorque, ForceMode.Impulse);
     }
 
     private Collider ConfigureOptimalCollider(GameObject slice, SphereCollider sphere, CapsuleCollider capsule, BoxCollider box)
     {
-        var mf = slice.GetComponent<MeshFilter>();
-        if (mf == null || mf.sharedMesh == null)
-        { sphere.center = Vector3.zero; sphere.radius = 0.1f; return sphere; }
-
-        Bounds b = mf.sharedMesh.bounds;
+        Bounds b = slice.GetComponent<MeshFilter>().sharedMesh.bounds;
         Vector3 size = b.size;
 
         if (Mathf.Abs(size.x - size.y) < 0.1f && Mathf.Abs(size.x - size.z) < 0.1f)
-        { sphere.center = b.center; sphere.radius = Mathf.Max(size.x, size.y, size.z) * 0.5f; return sphere; }
+        { sphere.center = b.center; sphere.radius = Mathf.Max(size.x, Mathf.Max(size.y, size.z)) * 0.5f; return sphere; }
         else if (size.y > size.x * 1.5f && size.y > size.z * 1.5f)
         { capsule.center = b.center; capsule.height = size.y; capsule.radius = Mathf.Max(size.x, size.z) * 0.5f; capsule.direction = 1; return capsule; }
         else
         { box.center = b.center; box.size = size; return box; }
     }
-    
 }
