@@ -60,6 +60,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 90
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: de41a94fa8c08aa48aa00821beb0f0af, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: de41a94fa8c08aa48aa00821beb0f0af, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 870febe18ae79f9489f09dcf27fd6854, type: 2}
+    - target: {fileID: -5754084199372789682, guid: de41a94fa8c08aa48aa00821beb0f0af, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 37e4e1fbdf8c04b40948596b01b00897, type: 2}
     - target: {fileID: 919132149155446097, guid: de41a94fa8c08aa48aa00821beb0f0af, type: 3}
       propertyPath: m_Name
       value: Katana_Right
@@ -179,4 +191,4 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 1
   m_CookingOptions: 30
-  m_Mesh: {fileID: 7991704601645392608, guid: de41a94fa8c08aa48aa00821beb0f0af, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 37e4e1fbdf8c04b40948596b01b00897, type: 2}

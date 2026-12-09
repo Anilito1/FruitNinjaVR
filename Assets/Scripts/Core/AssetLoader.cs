@@ -19,6 +19,9 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 // le label de sa plateforme (« PCVR » ou « Quest ») : la variante est résolue par
 // l'intersection adresse + label, en éditeur comme en build. Au build, seul le groupe de la
 // plateforme est inclus (BuildTools construit le contenu Addressables avant le joueur).
+// Groupes Models_PCVR / Models_Quest : variantes du dojo, de la bombe et de l'avatar, appliquées
+// par PlatformVariant. Les références directes (scènes, prefabs, repli) ne visent que la variante
+// Quest : le contenu PCVR n'arrive que par Addressables et n'entre pas dans l'APK.
 public class AssetLoader : MonoBehaviour
 {
     public static AssetLoader Instance { get; private set; }
@@ -26,6 +29,10 @@ public class AssetLoader : MonoBehaviour
     public const string JuiceKey = "FX_FruitJuice";
     public const string ExplosionKey = "FX_BombExplosion";
     public const string KatanaKey = "Katana";
+    public const string DojoKey = "Dojo";
+    public const string BombKey = "Bomb";
+    public const string AvatarKey = "Avatar";
+    static readonly string[] ModelKeys = { DojoKey, BombKey, AvatarKey };
     public const string PcvrLabel = "PCVR";
     public const string QuestLabel = "Quest";
 
@@ -37,14 +44,15 @@ public class AssetLoader : MonoBehaviour
     // Handles gardés tant que des clones existent (un par asset chargé).
     readonly Dictionary<string, AsyncOperationHandle> handles = new Dictionary<string, AsyncOperationHandle>();
 
-    // Repli si un chargement échoue : références directes (celles de la Part 1),
-    // embarquées dans la scène. Le jeu reste jouable, l'échec est journalisé.
+    // Repli si un chargement échoue : références directes, embarquées dans la scène. Variante
+    // Quest sur toutes les plateformes, pour ne rien embarquer de PCVR dans l'APK. Le jeu reste
+    // jouable, l'échec est journalisé. Bombe et avatar gardent leur visuel de base (Quest) ; le dojo,
+    // absent de la scène, est instancié depuis dojoFallback.
     [Header("Repli (références directes, utilisées si Addressables échoue)")]
-    public ParticleSystem fruitJuicePCVRFallback;
-    public ParticleSystem bombExplosionPCVRFallback;
     public ParticleSystem fruitJuiceQuestFallback;
     public ParticleSystem bombExplosionQuestFallback;
     public GameObject katanaFallback;
+    public GameObject dojoFallback;
 
     // Simulation d'échec de chargement (test documenté, PC) : -benchFailAssets ou
     // variable d'env FN_FAIL_ASSETS=1 -> adresses invalides, déclenche le repli.
@@ -96,8 +104,13 @@ public class AssetLoader : MonoBehaviour
         yield return StartCoroutine(Preload());
     }
 
-    // Préchargement AVANT la partie : FX (jus + explosion) et katana, puis alimentation
-    // des pools FX et application du katana. Le bench attend IsReady avant de jouer.
+    // Variantes de modèles chargées (dojo, bombe, avatar), lues par PlatformVariant.
+    readonly Dictionary<string, GameObject> variants = new Dictionary<string, GameObject>();
+
+    public GameObject Variant(string key) => variants.TryGetValue(key, out var variant) ? variant : null;
+
+    // Préchargement AVANT la partie : FX (jus + explosion), katana et modèles, puis alimentation
+    // des pools FX et application des variantes. Le bench attend IsReady avant de jouer.
     public IEnumerator Preload()
     {
         IsReady = false;
@@ -110,16 +123,17 @@ public class AssetLoader : MonoBehaviour
         var juice = LoadVariant(JuiceKey + suffix);
         var explosion = LoadVariant(ExplosionKey + suffix);
         var katana = LoadVariant(KatanaKey + suffix);
+        var models = new Dictionary<string, AsyncOperationHandle<GameObject>>();
+        foreach (var key in ModelKeys) models[key] = LoadVariant(key + suffix);
         yield return juice;
         yield return explosion;
         yield return katana;
+        foreach (var model in models.Values) yield return model;
         // Les sabres sont dans InteractionScene, chargée en additif par SceneBootstrap.
         while (!SceneBootstrap.ScenesReady) yield return null;
 
-        var juicePrefab = Resolve(juice, JuiceKey,
-            IsQuestPlatform ? fruitJuiceQuestFallback : fruitJuicePCVRFallback);
-        var explosionPrefab = Resolve(explosion, ExplosionKey,
-            IsQuestPlatform ? bombExplosionQuestFallback : bombExplosionPCVRFallback);
+        var juicePrefab = Resolve(juice, JuiceKey, fruitJuiceQuestFallback);
+        var explosionPrefab = Resolve(explosion, ExplosionKey, bombExplosionQuestFallback);
         var katanaPrefab = Resolve(katana, KatanaKey, katanaFallback);
 
         // Alimente les pools FX avec les prefabs chargés (stocks justifiés dans GameFX).
@@ -129,6 +143,13 @@ public class AssetLoader : MonoBehaviour
 
         // Katana : remplace le visuel des sabres par la variante chargée.
         KatanaVariantApplier.Apply(katanaPrefab);
+
+        // Dojo, bombe, avatar : variante appliquée aux objets déjà présents (pool compris) ;
+        // les instances créées ensuite l'appliquent dans leur Start.
+        foreach (var model in models)
+            variants[model.Key] = Resolve(model.Value, model.Key, model.Key == DojoKey ? dojoFallback : null);
+        foreach (var target in FindObjectsByType<PlatformVariant>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (Variant(target.key) != null) target.Apply(Variant(target.key));
 
         IsReady = true;
         Debug.Log($"[AssetLoader] Préchargement terminé. fallback={UsedFallback} handles={handles.Count}" +

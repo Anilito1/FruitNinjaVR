@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5342408814288257079}
   - component: {fileID: 5948028268216344067}
   - component: {fileID: 4840815158568707863}
+  - component: {fileID: 4384238620324353208}
   m_Layer: 7
   m_Name: Bomb
   m_TagString: Untagged
@@ -105,6 +106,21 @@ MonoBehaviour:
   touchSound: {fileID: 0}
   explosionSound: {fileID: 0}
   debugLogs: 1
+--- !u!114 &4384238620324353208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2756717302323750575}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b8e0ed1a1362860b8cf9469e9c0078b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  key: Bomb
+  instantiate: 0
+  copyMaterials: 1
 --- !u!1001 &7874264236669866717
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -169,13 +185,17 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 9ed5e0eaa0e646cbbeeede87df9a5f28, type: 2}
-    - target: {fileID: 919132149155446097, guid: d7bd4087e04051a41a8f5da91e3b626e, type: 3}
-      propertyPath: m_Layer
-      value: 7
-      objectReference: {fileID: 0}
+    - target: {fileID: -5754084199372789682, guid: d7bd4087e04051a41a8f5da91e3b626e, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 6894428203817054813, guid: 12e8bba06e1c67da58ced3f796dbcfbc, type: 3}
     - target: {fileID: 919132149155446097, guid: d7bd4087e04051a41a8f5da91e3b626e, type: 3}
       propertyPath: m_Name
       value: BombModel
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: d7bd4087e04051a41a8f5da91e3b626e, type: 3}
+      propertyPath: m_Layer
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: d7bd4087e04051a41a8f5da91e3b626e, type: 3}
       propertyPath: m_TagString
