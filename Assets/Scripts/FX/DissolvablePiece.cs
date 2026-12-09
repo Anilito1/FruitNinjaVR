@@ -13,6 +13,7 @@ public sealed class DissolvablePiece : MonoBehaviour
     static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
     static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
     static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    public static readonly int EdgeColorId = Shader.PropertyToID("_EdgeColor");
 
     [SerializeField] Strategy strategy;
     [SerializeField, Min(0.01f)] float duration = 0.4f;
@@ -39,27 +40,32 @@ public sealed class DissolvablePiece : MonoBehaviour
         pieceRenderer.sharedMaterials = materials;
     }
 
-    public void ResetForReuse(Material surface, Material cap)
+    // edge : couleur du liseré. Remise à chaque réutilisation : un morceau du rival (Ghost Run)
+    // repris par le joueur retrouve le liseré du joueur.
+    public void ResetForReuse(Material surface, Material cap, Color edge)
     {
         StopDissolve();
-        SetAppearance(surface, 0);
-        SetAppearance(cap, 1);
+        SetAppearance(surface, 0, edge);
+        SetAppearance(cap, 1, edge);
         SetDissolve(0f);
     }
 
-    void SetAppearance(Material source, int index)
+    void SetAppearance(Material source, int index, Color edge)
     {
         Texture texture = source.mainTexture != null ? source.mainTexture : Texture2D.whiteTexture;
         if (block == null)
         {
+            // Instance de matériau : SetColor ne sort pas le morceau du SRP Batcher (pas de MPB).
             materials[index].SetTexture(BaseMapId, texture);
             materials[index].SetColor(BaseColorId, source.color);
+            materials[index].SetColor(EdgeColorId, edge);
             return;
         }
 
         pieceRenderer.GetPropertyBlock(block, index);
         block.SetTexture(BaseMapId, texture);
         block.SetColor(BaseColorId, source.color);
+        block.SetColor(EdgeColorId, edge);
         pieceRenderer.SetPropertyBlock(block, index);
     }
 
