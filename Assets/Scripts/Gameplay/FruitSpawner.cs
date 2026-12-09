@@ -42,12 +42,27 @@ public class FruitSpawner : MonoBehaviour
     public float simultaneousSpawnDelay = 0.1f;
 
     private Dictionary<int, List<GameObject>> activeFruitsByLine = new Dictionary<int, List<GameObject>>();
-    private bool[] spawnPointOccupied;
+    // Instant où chaque point de spawn redevient libre (remplace une coroutine par fruit).
+    private float[] spawnPointBusyUntil;
     private Coroutine spawnCoroutine;
 
-    // Pooling (Part 2, Task 1) : génération des coroutines de gravité custom.
-    // Une instance rendue au pool ne doit plus recevoir l'AddForce de son usage précédent.
-    private int gravityGeneration;
+    // Chemins chauds (L3) : attentes fixes en cache, listes réutilisées, pas de new par spawn.
+    private static readonly WaitForSeconds StartDelay = new WaitForSeconds(2f);
+    private static readonly WaitForSeconds PreSpawnDelay = new WaitForSeconds(0.05f);
+    private WaitForSeconds betweenSimultaneousSpawns;
+    private readonly List<int> freePoints = new List<int>();
+    private readonly List<int> fruitIndices = new List<int>();
+
+    // Gravité réduite des fruits en jeu, appliquée dans FixedUpdate (C5 d7 : la physique
+    // ne passe pas par une coroutine). Une entrée vaut pour un usage de l'instance poolée :
+    // rendue au pool ou ressortie, elle ne reçoit plus la force de l'usage précédent.
+    private struct FallingFruit
+    {
+        public Rigidbody body;
+        public PooledObject pooled;
+        public int use;
+    }
+    private readonly List<FallingFruit> falling = new List<FallingFruit>();
 
     void Start()
     {
@@ -72,11 +87,16 @@ public class FruitSpawner : MonoBehaviour
     // NOUVEAU : Méthode d'initialisation séparée pour le redémarrage
     public void InitializeSpawner()
     {
+        betweenSimultaneousSpawns = new WaitForSeconds(simultaneousSpawnDelay);
+        fruitIndices.Clear();
+        if (fruitPrefabs != null)
+            for (int i = 0; i < fruitPrefabs.Length; i++)
+                if (i != bombPrefabIndex && fruitPrefabs[i] != null) fruitIndices.Add(i);
+
         if (spawnPoints != null && spawnPoints.Length > 0)
         {
-            spawnPointOccupied = new bool[spawnPoints.Length];
+            spawnPointBusyUntil = new float[spawnPoints.Length];
             InitializeFruitLines();
-            Debug.Log("✅ FruitSpawner initialized with " + spawnPoints.Length + " spawn points");
         }
         else
         {
@@ -129,10 +149,12 @@ public class FruitSpawner : MonoBehaviour
 
     IEnumerator SpawnLoop()
     {
-        yield return new WaitForSeconds(2f);
+        yield return StartDelay;
         while (GameManager.Instance != null && GameManager.Instance.IsGameRunning())
         {
-            yield return new WaitForSeconds(Random.Range(minSpawnInterval, maxSpawnInterval));
+            // Intervalle aléatoire : une attente par frame plutôt qu'un new WaitForSeconds par vague.
+            float next = Time.time + Random.Range(minSpawnInterval, maxSpawnInterval);
+            do yield return null; while (Time.time < next);
             if (!GameManager.Instance.IsGameRunning()) break;
             if (PoolManager.Instance == null || !PoolManager.Instance.CanSpawn) continue;
 
@@ -169,41 +191,37 @@ public class FruitSpawner : MonoBehaviour
 
     IEnumerator SpawnMultipleFruits(int count)
     {
-        List<int> availablePoints = GetAvailableSpawnPoints(count);
-        
-        if (availablePoints.Count >= count)
+        // freePoints n'est rempli que depuis SpawnLoop, qui attend la fin de cette vague.
+        if (CollectAvailableSpawnPoints(count) < count) yield break;
+
+        for (int i = 0; i < count; i++)
         {
-            foreach (int spawnIndex in availablePoints)
-            {
-                if (count <= 0 || !PoolManager.Instance.CanSpawn) break;
-                
-                StartCoroutine(SpawnFruitAtPoint(spawnIndex));
-                count--;
-                yield return new WaitForSeconds(simultaneousSpawnDelay);
-            }
+            if (!PoolManager.Instance.CanSpawn) break;
+            StartCoroutine(SpawnFruitAtPoint(freePoints[i]));
+            yield return betweenSimultaneousSpawns;
         }
     }
 
     IEnumerator SpawnFruitAtPoint(int spawnIndex)
     {
-        if (spawnIndex < 0 || spawnIndex >= spawnPointOccupied.Length) yield break;
+        if (spawnIndex < 0 || spawnIndex >= spawnPointBusyUntil.Length) yield break;
         if (fruitPrefabs == null || fruitPrefabs.Length == 0) yield break;
         if (spawnPoints == null || spawnIndex >= spawnPoints.Length || spawnPoints[spawnIndex] == null) yield break;
 
-        spawnPointOccupied[spawnIndex] = true;
-        yield return new WaitForSeconds(0.05f);
+        spawnPointBusyUntil[spawnIndex] = float.MaxValue;
+        yield return PreSpawnDelay;
 
         if (PoolManager.Instance == null || !PoolManager.Instance.CanSpawn)
         {
-            spawnPointOccupied[spawnIndex] = false;
+            spawnPointBusyUntil[spawnIndex] = 0f;
             yield break;
         }
 
         GameObject fruitPrefab = ChooseFruitOrBomb();
-        
+
         if (fruitPrefab == null)
         {
-            StartCoroutine(ReleaseSpawnPoint(spawnIndex, 0.1f));
+            spawnPointBusyUntil[spawnIndex] = Time.time + 0.1f;
             yield break;
         }
 
@@ -214,48 +232,42 @@ public class FruitSpawner : MonoBehaviour
         if (fruit != null)
         {
             EnsureFruitComponents(fruit);
-            
-            
+
             int lineKey = GetLineKey(spawnPoint.position);
             if (!activeFruitsByLine.ContainsKey(lineKey))
             {
                 activeFruitsByLine[lineKey] = new List<GameObject>();
             }
             activeFruitsByLine[lineKey].Add(fruit);
-            
-            SetupFruitPhysics(fruit, spawnIndex);
+
+            SetupFruitPhysics(fruit);
         }
-        
-        StartCoroutine(ReleaseSpawnPoint(spawnIndex, 1f));
+
+        spawnPointBusyUntil[spawnIndex] = Time.time + 1f;
     }
 
+    // TryGetComponent : pas d'allocation quand le composant manque (GetComponent en alloue une
+    // en éditeur). Les instances poolées gardent les composants ajoutés au premier usage.
     void EnsureFruitComponents(GameObject fruit)
     {
         if (fruit == null) return;
 
-        if (fruit.GetComponent<Rigidbody>() == null)
+        if (!fruit.TryGetComponent(out Rigidbody _))
         {
             Rigidbody rb = fruit.AddComponent<Rigidbody>();
             rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
         }
 
-        if (fruit.GetComponent<FruitController>() == null && !IsBomb(fruit))
-        {
-            fruit.AddComponent<FruitController>();
-        }
-
-        if (IsBomb(fruit) && fruit.GetComponent<BombController>() == null)
-        {
-            fruit.AddComponent<BombController>();
-        }
+        if (fruit.TryGetComponent(out FruitController _) || fruit.TryGetComponent(out BombController _)) return;
+        if (IsBombByName(fruit)) fruit.AddComponent<BombController>();
+        else fruit.AddComponent<FruitController>();
     }
 
     private GameObject ChooseFruitOrBomb()
     {
         if (ShouldSpawnBomb() && IsBombAvailable())
         {
-            Debug.Log("💣 Spawning a BOMB!");
             return fruitPrefabs[bombPrefabIndex];
         }
         if (bonusFruitPrefab != null && Random.value < bonusSpawnChance)
@@ -272,8 +284,8 @@ public class FruitSpawner : MonoBehaviour
 
     private bool IsBombAvailable()
     {
-        return bombPrefabIndex >= 0 && 
-               bombPrefabIndex < fruitPrefabs.Length && 
+        return bombPrefabIndex >= 0 &&
+               bombPrefabIndex < fruitPrefabs.Length &&
                fruitPrefabs[bombPrefabIndex] != null;
     }
 
@@ -281,17 +293,8 @@ public class FruitSpawner : MonoBehaviour
     {
         if (fruitPrefabs == null || fruitPrefabs.Length == 0) return null;
         if (fruitPrefabs.Length <= 1) return fruitPrefabs[0];
-        
-        List<int> validIndices = new List<int>();
-        for (int i = 0; i < fruitPrefabs.Length; i++)
-        {
-            if (i != bombPrefabIndex && fruitPrefabs[i] != null)
-            {
-                validIndices.Add(i);
-            }
-        }
-        
-        if (validIndices.Count == 0)
+
+        if (fruitIndices.Count == 0)
         {
             for (int i = 0; i < fruitPrefabs.Length; i++)
             {
@@ -299,40 +302,36 @@ public class FruitSpawner : MonoBehaviour
             }
             return fruitPrefabs[0];
         }
-        
-        int randomIndex = validIndices[Random.Range(0, validIndices.Count)];
-        return fruitPrefabs[randomIndex];
+
+        return fruitPrefabs[fruitIndices[Random.Range(0, fruitIndices.Count)]];
     }
 
-    private bool IsBomb(GameObject obj)
+    private static bool IsBombByName(GameObject obj)
     {
-        if (obj == null) return false;
-        BombController bomb = obj.GetComponent<BombController>();
-        return bomb != null || obj.name.ToLower().Contains("bomb");
+        return obj.name.IndexOf("bomb", System.StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
-    void SetupFruitPhysics(GameObject fruit, int spawnIndex)
+    void SetupFruitPhysics(GameObject fruit)
     {
         if (fruit == null) return;
+        if (!fruit.TryGetComponent(out Rigidbody rb)) return;
 
-        Rigidbody rb = fruit.GetComponent<Rigidbody>();
-        if (rb == null) return;
-            
         rb.linearDamping = fruitLinearDamping;
         rb.angularDamping = fruitAngularDamping;
         rb.useGravity = true;
         rb.mass = Random.Range(0.8f, 1.2f);
-        
+
         Vector3 forceDirection = Vector3.up;
         float forceMagnitude = Random.Range(minForce, maxForce);
-        
+
         Vector3 force = forceDirection * forceMagnitude;
         rb.AddForce(force, ForceMode.Impulse);
 
         Vector3 torque = CalculateTorque();
         rb.AddTorque(torque, ForceMode.Impulse);
-        
-        StartCoroutine(ApplyCustomGravity(rb, gravityGeneration));
+
+        if (fruit.TryGetComponent(out PooledObject pooled))
+            falling.Add(new FallingFruit { body = rb, pooled = pooled, use = pooled.UseGeneration });
     }
 
     Vector3 CalculateTorque()
@@ -344,7 +343,7 @@ public class FruitSpawner : MonoBehaviour
         {
             return new Vector3(
                 Random.Range(-maxRotationStrength, maxRotationStrength),
-                Random.Range(-maxRotationStrength, maxRotationStrength), 
+                Random.Range(-maxRotationStrength, maxRotationStrength),
                 Random.Range(-maxRotationStrength, maxRotationStrength)
             );
         }
@@ -352,105 +351,89 @@ public class FruitSpawner : MonoBehaviour
         {
             return new Vector3(
                 Random.Range(-maxRotationStrength * 0.2f, maxRotationStrength * 0.2f),
-                Random.Range(-maxRotationStrength, maxRotationStrength), 
+                Random.Range(-maxRotationStrength, maxRotationStrength),
                 Random.Range(-maxRotationStrength * 0.2f, maxRotationStrength * 0.2f)
             );
         }
     }
 
-    IEnumerator ApplyCustomGravity(Rigidbody rb, int gen)
+    // Même force que l'ancienne coroutine (un AddForce avant chaque pas physique), pour tous
+    // les fruits en une boucle. Les entrées périmées (fruit rendu ou réutilisé) sont retirées.
+    void FixedUpdate()
     {
-        if (rb == null) yield break;
-        var pooled = rb.GetComponent<PooledObject>();
-        int activation = pooled.UseGeneration;
-        var nextPhysicsUpdate = new WaitForFixedUpdate();
-
-        while (rb != null && gen == gravityGeneration && pooled.InUse &&
-               pooled.UseGeneration == activation && GameManager.Instance.IsGameRunning())
+        if (falling.Count == 0) return;
+        Vector3 extraGravity = Physics.gravity * (gravityScale - 1f);
+        for (int i = falling.Count - 1; i >= 0; i--)
         {
-            if (rb.useGravity)
+            var f = falling[i];
+            if (f.body == null || !f.pooled.InUse || f.pooled.UseGeneration != f.use)
             {
-                rb.AddForce(Physics.gravity * (gravityScale - 1f), ForceMode.Acceleration);
+                falling[i] = falling[falling.Count - 1];
+                falling.RemoveAt(falling.Count - 1);
+                continue;
             }
-            yield return nextPhysicsUpdate;
+            if (f.body.useGravity) f.body.AddForce(extraGravity, ForceMode.Acceleration);
         }
+    }
+
+    bool IsSpawnPointFree(int i)
+    {
+        return spawnPoints[i] != null &&
+               i < spawnPointBusyUntil.Length &&
+               Time.time >= spawnPointBusyUntil[i] &&
+               IsLineAvailable(spawnPoints[i].position);
     }
 
     int GetAvailableSpawnPoint()
     {
-        if (spawnPoints == null || spawnPointOccupied == null) return -1;
+        if (spawnPoints == null || spawnPointBusyUntil == null) return -1;
 
-        List<int> available = new List<int>();
-        
+        freePoints.Clear();
         for (int i = 0; i < spawnPoints.Length; i++)
-        {
-            if (spawnPoints[i] != null && 
-                i < spawnPointOccupied.Length && 
-                !spawnPointOccupied[i] && 
-                IsLineAvailable(spawnPoints[i].position))
-            {
-                available.Add(i);
-            }
-        }
-        
-        return available.Count > 0 ? available[Random.Range(0, available.Count)] : -1;
+            if (IsSpawnPointFree(i)) freePoints.Add(i);
+
+        return freePoints.Count > 0 ? freePoints[Random.Range(0, freePoints.Count)] : -1;
     }
 
-    List<int> GetAvailableSpawnPoints(int count)
+    // Remplit freePoints avec au plus count points libres, tirés au hasard (même mélange
+    // qu'avant, donc même suite de tirages). Rend le nombre de points retenus.
+    int CollectAvailableSpawnPoints(int count)
     {
-        List<int> available = new List<int>();
-        if (spawnPoints == null || spawnPointOccupied == null) return available;
-        
+        freePoints.Clear();
+        if (spawnPoints == null || spawnPointBusyUntil == null) return 0;
+
         for (int i = 0; i < spawnPoints.Length; i++)
+            if (IsSpawnPointFree(i)) freePoints.Add(i);
+
+        for (int i = 0; i < freePoints.Count; i++)
         {
-            if (spawnPoints[i] != null && 
-                i < spawnPointOccupied.Length && 
-                !spawnPointOccupied[i] && 
-                IsLineAvailable(spawnPoints[i].position))
-            {
-                available.Add(i);
-            }
+            int temp = freePoints[i];
+            int randomIndex = Random.Range(i, freePoints.Count);
+            freePoints[i] = freePoints[randomIndex];
+            freePoints[randomIndex] = temp;
         }
-        
-        for (int i = 0; i < available.Count; i++)
-        {
-            int temp = available[i];
-            int randomIndex = Random.Range(i, available.Count);
-            available[i] = available[randomIndex];
-            available[randomIndex] = temp;
-        }
-        
-        return available.GetRange(0, Mathf.Min(count, available.Count));
+
+        if (freePoints.Count > count) freePoints.RemoveRange(count, freePoints.Count - count);
+        return freePoints.Count;
     }
 
     bool IsLineAvailable(Vector3 position)
     {
         int lineKey = GetLineKey(position);
-        
-        if (!activeFruitsByLine.ContainsKey(lineKey))
-            return true;
-        
-        activeFruitsByLine[lineKey].RemoveAll(fruit => fruit == null);
-        
-        return activeFruitsByLine[lineKey].Count == 0;
-    }
 
-    IEnumerator ReleaseSpawnPoint(int index, float delay)
-    {
-        yield return new WaitForSeconds(delay);
-        if (index >= 0 && index < spawnPointOccupied.Length)
-            spawnPointOccupied[index] = false;
+        if (!activeFruitsByLine.TryGetValue(lineKey, out var line))
+            return true;
+
+        line.RemoveAll(fruit => fruit == null);
+
+        return line.Count == 0;
     }
 
     void RemoveFruitFromLine(GameObject fruit)
     {
         foreach (var line in activeFruitsByLine)
         {
-            if (line.Value.Contains(fruit))
-            {
-                line.Value.Remove(fruit);
-                break;
-            }
+            if (line.Value.Remove(fruit)) break;
         }
     }
 
@@ -458,8 +441,8 @@ public class FruitSpawner : MonoBehaviour
     {
         StopAllCoroutines();
         spawnCoroutine = null;
-        gravityGeneration++;
-        if (spawnPointOccupied != null) System.Array.Clear(spawnPointOccupied, 0, spawnPointOccupied.Length);
+        falling.Clear();
+        if (spawnPointBusyUntil != null) System.Array.Clear(spawnPointBusyUntil, 0, spawnPointBusyUntil.Length);
         PoolManager.Instance?.StopCleanup();
     }
 
@@ -471,7 +454,7 @@ public class FruitSpawner : MonoBehaviour
             {
                 if (spawnPoints[i] != null)
                 {
-                    bool isOccupied = spawnPointOccupied != null && i < spawnPointOccupied.Length && spawnPointOccupied[i];
+                    bool isOccupied = spawnPointBusyUntil != null && i < spawnPointBusyUntil.Length && Time.time < spawnPointBusyUntil[i];
                     bool isLineAvailable = IsLineAvailable(spawnPoints[i].position);
                     
                     if (!isLineAvailable)

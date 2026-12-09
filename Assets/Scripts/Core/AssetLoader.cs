@@ -198,14 +198,42 @@ public class AssetLoader : MonoBehaviour
         return fallback;
     }
 
-    // Libération finale : appelée à la destruction de la scène, APRÈS la destruction
-    // des instances poolées (l'ordre des OnDestroy n'étant pas garanti, on diffère d'une frame).
+    // Libération en quittant le contexte (C2 d14 ; E2 Task 3) : les handles sont gardés entre
+    // les parties, parce que les pools servent à toutes les parties. Ordre : instances poolées
+    // des assets chargés détruites, puis Release des handles, puis Resources.UnloadUnusedAssets.
+    public IEnumerator ReleaseAll()
+    {
+        if (handles.Count == 0) yield break;
+        foreach (var pool in PoolRegistry.Pools)
+            if (pool != null && IsLoadedAsset(pool.prefab)) pool.DestroyAll();
+        yield return null; // Destroy n'est effectif qu'en fin de frame
+        var list = new List<AsyncOperationHandle>(handles.Values);
+        handles.Clear();
+        variants.Clear();
+        yield return ReleaseHandles(list);
+    }
+
+    bool IsLoadedAsset(GameObject prefab)
+    {
+        foreach (var h in handles.Values)
+            if (h.IsValid() && ReferenceEquals(h.Result, prefab)) return true;
+        return false;
+    }
+
+    static IEnumerator ReleaseHandles(List<AsyncOperationHandle> list)
+    {
+        foreach (var h in list)
+            if (h.IsValid()) Addressables.Release(h);
+        Debug.Log($"[AssetLoader] {list.Count} handles Addressables libérés.");
+        yield return Resources.UnloadUnusedAssets();
+    }
+
+    // Déchargement de la scène sans passer par ReleaseAll : les clones poolés sont détruits
+    // avec la scène (OnDestroy des pools et de GameFX, même déchargement). La libération est
+    // différée d'une frame sur un hôte persistant pour garder l'ordre instances PUIS Release.
     void OnDestroy()
     {
         if (Instance == this) Instance = null;
-        // Les clones poolés sont détruits avec la scène (les onDestroy des pools et du
-        // GameFX tournent dans le même déchargement). La libération est différée d'une
-        // frame sur un hôte persistant pour garantir l'ordre : instances PUIS Release.
         if (handles.Count == 0) return;
         var host = new GameObject("AssetLoader_Release");
         DontDestroyOnLoad(host);
@@ -220,9 +248,7 @@ public class AssetLoader : MonoBehaviour
         IEnumerator ReleaseNextFrame(List<AsyncOperationHandle> list)
         {
             yield return null; // laisse les OnDestroy des pools détruire clones et matériaux
-            foreach (var h in list)
-                if (h.IsValid()) Addressables.Release(h);
-            Debug.Log($"[AssetLoader] {list.Count} handles Addressables libérés.");
+            yield return ReleaseHandles(list);
             Destroy(gameObject);
         }
     }
