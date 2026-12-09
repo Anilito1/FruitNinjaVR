@@ -28,11 +28,13 @@ using Unity.Profiling;
 //   -benchOut <path>  chemin du JSON de sortie (sinon docs/part2/bench-<horodatage>.json)
 //   -benchDuration <s>  durée d'une partie en secondes (défaut 90)
 //   -benchParts <n>   nombre de parties (défaut 3 = 1 + 2 relances)
-//   -benchSeed <n>    graine du spawner (défaut 12345)
+//   -benchSeed <n>    graine du spawner (défaut 12345), remise au début de chaque partie
+//   -benchStepHz <n>  pas de temps fixe du jeu (défaut 72, cadence du Quest ; 0 = temps réel).
+//                     Avec un pas fixe, la vague ne dépend plus du framerate de la machine.
 //   -benchNoQuit      ne quitte pas à la fin (pour inspection)
 public class BenchMode : MonoBehaviour
 {
-    const string Version = "bench-1";
+    const string Version = "bench-2";
 
     [Serializable]
     public class Counters
@@ -85,6 +87,7 @@ public class BenchMode : MonoBehaviour
         public string deviceModel;
         public string timestampUtc;
         public int seed;
+        public float stepHz;
         public string difficulty;
         public float partDuration;
         public int partsPlanned;
@@ -114,6 +117,7 @@ public class BenchMode : MonoBehaviour
     static float partDuration = 90f;
     static int partsPlanned = 3;
     static int seed = 12345;
+    static float stepHz = 72f;
     static bool autoQuit = true;
 
     // ---- références runtime ----
@@ -199,6 +203,7 @@ public class BenchMode : MonoBehaviour
                 case "-benchDuration": if (i + 1 < args.Length) float.TryParse(args[++i], NumberStyles.Float, CultureInfo.InvariantCulture, out partDuration); break;
                 case "-benchParts": if (i + 1 < args.Length) int.TryParse(args[++i], out partsPlanned); break;
                 case "-benchSeed": if (i + 1 < args.Length) int.TryParse(args[++i], out seed); break;
+                case "-benchStepHz": if (i + 1 < args.Length) float.TryParse(args[++i], NumberStyles.Float, CultureInfo.InvariantCulture, out stepHz); break;
                 case "-benchNoQuit": autoQuit = false; break;
             }
         }
@@ -225,7 +230,7 @@ public class BenchMode : MonoBehaviour
             using (var intent = activity.Call<AndroidJavaObject>("getIntent"))
             {
                 if (intent == null) return result.ToArray();
-                foreach (var key in new[] { "bench", "benchOut", "benchParts", "benchDuration", "benchSeed", "benchNoQuit" })
+                foreach (var key in new[] { "bench", "benchOut", "benchParts", "benchDuration", "benchSeed", "benchStepHz", "benchNoQuit" })
                 {
                     string v = intent.Call<string>("getStringExtra", key);
                     if (string.IsNullOrEmpty(v)) continue;
@@ -249,6 +254,8 @@ public class BenchMode : MonoBehaviour
         // Pas de vsync : le CPU travaille aussi vite que possible (mesure de charge stable).
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = -1;
+        // Pas fixe : chaque frame avance le jeu de 1/stepHz s, quel que soit le temps réel.
+        if (stepHz > 0f) Time.captureDeltaTime = 1f / stepHz;
 
         gm = GameManager.Instance != null ? GameManager.Instance : FindFirstObjectByType<GameManager>();
         slicer = FindFirstObjectByType<Slicer>();
@@ -292,6 +299,7 @@ public class BenchMode : MonoBehaviour
     void OnDestroy()
     {
         if (mainThreadRecorder.Valid) StopRecorders();
+        Time.captureDeltaTime = 0f;
     }
 
     IEnumerator Run()
@@ -326,8 +334,6 @@ public class BenchMode : MonoBehaviour
                 phase = "menu" + (p + 1);
                 gm.GoToMenu();
                 yield return new WaitForSeconds(0.5f);
-                // Re-seed pour que chaque partie reproduise la même séquence de spawn.
-                UnityEngine.Random.InitState(seed);
             }
         }
 
@@ -337,6 +343,11 @@ public class BenchMode : MonoBehaviour
 
     IEnumerator PlayPart(int index)
     {
+        // B7 : même graine à chaque partie, pour le spawner (générateur dédié) et pour le
+        // Random global (couple des morceaux du Slicer).
+        UnityEngine.Random.InitState(seed);
+        if (spawner != null) spawner.SetSeed(seed);
+        partStartTime = Time.time;
         gm.SetDifficulty(DifficultySettings.Difficulty.Normal);
         gm.StartGame();
 
@@ -566,12 +577,23 @@ public class BenchMode : MonoBehaviour
         }
     }
 
+    // Apparitions de fruits et de bombes (partie, instant, prefab, position) : deux passes de
+    // même graine doivent donner le même fichier spawns.csv.
+    readonly List<string> spawnLog = new List<string>();
+    float partStartTime;
+
     void Register(GameObject go, int cat)
     {
         int id = go.GetInstanceID();
         seenThisFrame.Add(id);
         if (tracked.ContainsKey(id)) return;
         tracked[id] = cat;
+        if (cat <= 1)
+        {
+            Vector3 p = go.transform.position;
+            spawnLog.Add(string.Format(CultureInfo.InvariantCulture, "{0},{1:F3},{2},{3:F3},{4:F3},{5:F3}",
+                phase, Time.time - partStartTime, go.name, p.x, p.y, p.z));
+        }
         created[cat]++;
         currentAlive[cat]++;
     }
@@ -598,6 +620,7 @@ public class BenchMode : MonoBehaviour
             deviceModel = SystemInfo.deviceModel,
             timestampUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
             seed = seed,
+            stepHz = stepHz,
             difficulty = "Normal",
             partDuration = partDuration,
             partsPlanned = partsPlanned,
@@ -637,6 +660,8 @@ public class BenchMode : MonoBehaviour
         Debug.Log("[Bench] SUMMARY\n" + json);
 
         WriteFramesCsv(Path.GetDirectoryName(path));
+        File.WriteAllText(Path.Combine(Path.GetDirectoryName(path), Path.GetFileNameWithoutExtension(path) + "-spawns.csv"),
+            "phase,t,prefab,x,y,z\n" + string.Join("\n", spawnLog) + "\n");
         WriteSummaryCsv(Path.GetDirectoryName(path));
         StopRecorders();
 
