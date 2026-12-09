@@ -9,7 +9,7 @@ namespace FruitNinjaTools
 {
     public static class Part2Setup
     {
-        const string MainScene = "Assets/Scenes/FruitNinjaVR_Main.unity";
+        const string MainScene = "Assets/Scenes/MainXRScene.unity";
 
         [MenuItem("Tools/Fruit Ninja/Configurer AssetLoader (Part 2)")]
         public static void Run()

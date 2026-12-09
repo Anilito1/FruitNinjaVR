@@ -107,6 +107,8 @@ public class AssetLoader : MonoBehaviour
         yield return juice;
         yield return explosion;
         yield return katana;
+        // Les sabres sont dans InteractionScene, chargée en additif par SceneBootstrap.
+        while (!SceneBootstrap.ScenesReady) yield return null;
 
         var juicePrefab = Resolve(juice, JuiceKey,
             IsQuestPlatform ? fruitJuiceQuestFallback : fruitJuicePCVRFallback);

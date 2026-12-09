@@ -9,7 +9,7 @@ namespace FruitNinjaTools
 {
     public static class PoolingSetup
     {
-        const string MainScene = "Assets/Scenes/FruitNinjaVR_Main.unity";
+        const string MainScene = "Assets/Scenes/MainXRScene.unity";
 
         [MenuItem("Tools/Fruit Ninja/Configurer le pooling (Part 2)")]
         public static void Run()

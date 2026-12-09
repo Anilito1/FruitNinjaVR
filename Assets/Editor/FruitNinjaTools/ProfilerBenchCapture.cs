@@ -30,7 +30,7 @@ namespace FruitNinjaTools
         public static void Run()
         {
             Directory.CreateDirectory(OutDir);
-            EditorSceneManager.OpenScene("Assets/Scenes/FruitNinjaVR_Main.unity");
+            EditorSceneManager.OpenScene("Assets/Scenes/MainXRScene.unity");
             // Le domain reload à l'entrée en Play Mode efface les champs statiques et les
             // abonnements : on passe la config par variable d'env (lue par BenchMode.ParseArgs)
             // et on s'abonne à update APRÈS l'entrée en Play Mode.

@@ -6,8 +6,17 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/FruitNinjaVR_Main.unity
+    path: Assets/Scenes/MainXRScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/EnvironmentScene.unity
+    guid: 0f5d7161dcfeaa79a901c326f7592cc6
+  - enabled: 1
+    path: Assets/Scenes/InteractionScene.unity
+    guid: 03ff58c2546be0144afdd294120b2e22
+  - enabled: 1
+    path: Assets/Scenes/DemoTools.unity
+    guid: 66dbfadfa1873420191bed8a1dd6d873
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: ea5d86726c5f06c498ca7279a4b8e911, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

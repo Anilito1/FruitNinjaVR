@@ -16,7 +16,7 @@ namespace FruitNinjaTools
         static readonly (string from, string to)[] Moves =
         {
             // Scènes
-            ("Assets/Scenes/SampleScene.unity", "Assets/Scenes/FruitNinjaVR_Main.unity"),
+            ("Assets/Scenes/SampleScene.unity", "Assets/Scenes/MainXRScene.unity"),
             ("Assets/Scenes/SlicerTestScene.unity", "Assets/Scenes/Tests/SlicerTestScene.unity"),
 
             // Scripts (les fichiers dont le nom différait de la classe sont renommés)
@@ -127,11 +127,8 @@ namespace FruitNinjaTools
                     Debug.Log($"[Reorg] dossier vide supprimé : {folder}");
                 }
 
-            // Scène de démarrage en premier, scène de test exclue du build.
-            EditorBuildSettings.scenes = new[]
-            {
-                new EditorBuildSettingsScene("Assets/Scenes/FruitNinjaVR_Main.unity", true),
-            };
+            // Scène de démarrage en premier, scènes additives ensuite, scène de test exclue du build.
+            EditorBuildSettings.scenes = SceneSplit.BuildScenes();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -139,14 +136,12 @@ namespace FruitNinjaTools
             Debug.Log($"[Reorg] terminé : {done} déplacés, {skipped} déjà faits, {errors.Count} erreur(s)");
         }
 
-        const string MainScene = "Assets/Scenes/FruitNinjaVR_Main.unity";
-
         // Noms explicites dans la scène principale et prefabs des sabres
         // (les sabres étaient des instances du modèle Katana.fbx modifiées dans la scène).
         [MenuItem("Tools/Fruit Ninja/Prefabs des sabres et noms de scène (Task 2)")]
         public static void OrganizeSceneObjects()
         {
-            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(MainScene);
+            SceneSplit.OpenAll(); // objets répartis dans les scènes additives
             var renames = new (string path, string name)[]
             {
                 ("XRRig/Left Controller/Katana", "Katana_Left"),
@@ -159,7 +154,7 @@ namespace FruitNinjaTools
             };
             foreach (var (path, name) in renames)
             {
-                var go = FindInScene(scene, path);
+                var go = FindInScenes(path);
                 if (go == null) { Debug.LogWarning($"[Reorg] introuvable dans la scène : {path}"); continue; }
                 go.name = name;
                 Debug.Log($"[Reorg] objet renommé : {path} -> {name}");
@@ -168,22 +163,24 @@ namespace FruitNinjaTools
             EnsureFolder("Assets/Prefabs/Katanas");
             foreach (var side in new[] { "Left", "Right" })
             {
-                var katana = FindInScene(scene, $"XRRig/{side} Controller/Katana_{side}");
+                var katana = FindInScenes($"XRRig/{side} Controller/Katana_{side}");
                 string prefabPath = $"Assets/Prefabs/Katanas/Katana_{side}.prefab";
                 if (katana == null || AssetExists(prefabPath)) continue;
                 PrefabUtility.SaveAsPrefabAssetAndConnect(katana, prefabPath, InteractionMode.AutomatedAction, out bool ok);
                 Debug.Log($"[Reorg] prefab {(ok ? "créé" : "ÉCHEC")} : {prefabPath}");
             }
 
-            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
-            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkAllScenesDirty();
+            UnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();
             AssetDatabase.SaveAssets();
         }
 
-        static GameObject FindInScene(UnityEngine.SceneManagement.Scene scene, string path)
+        static GameObject FindInScenes(string path)
         {
             string[] parts = path.Split('/');
-            var root = scene.GetRootGameObjects().FirstOrDefault(g => g.name == parts[0]);
+            var root = Enumerable.Range(0, UnityEngine.SceneManagement.SceneManager.sceneCount)
+                .SelectMany(i => UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).GetRootGameObjects())
+                .FirstOrDefault(g => g.name == parts[0]);
             if (root == null) return null;
             var t = root.transform;
             for (int i = 1; i < parts.Length && t != null; i++) t = t.Find(parts[i]);

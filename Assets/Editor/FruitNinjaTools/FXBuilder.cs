@@ -14,7 +14,7 @@ namespace FruitNinjaTools
     {
         const string PrefabDir = "Assets/FX/Prefabs";
         const string MatDir = "Assets/FX/Materials";
-        const string MainScene = "Assets/Scenes/FruitNinjaVR_Main.unity";
+        const string MainScene = "Assets/Scenes/MainXRScene.unity";
 
         enum Blend { Alpha = 0, Additive = 2 }
 
