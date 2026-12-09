@@ -209,7 +209,10 @@ namespace FruitNinjaTools
             sb.AppendLine($"Produit : {PlayerSettings.companyName} / {PlayerSettings.productName} {PlayerSettings.bundleVersion}, id {PlayerSettings.GetApplicationIdentifier(named)}");
             sb.AppendLine($"Scripting backend : {PlayerSettings.GetScriptingBackend(named)} ; stripping : {PlayerSettings.GetManagedStrippingLevel(named)} ; API .NET : {PlayerSettings.GetApiCompatibilityLevel(named)}");
             sb.AppendLine($"Graphics APIs : {string.Join(", ", PlayerSettings.GetGraphicsAPIs(target))} (auto : {PlayerSettings.GetUseDefaultGraphicsAPIs(target)}) ; espace couleur : {PlayerSettings.colorSpace}");
-            sb.AppendLine($"Qualité active : {QualitySettings.names[QualitySettings.GetQualityLevel()]} ; RP : {QualitySettings.renderPipeline?.name ?? UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline?.name}");
+            // Niveaux de qualité inclus pour la plateforme (pas celui de l'éditeur) et leurs RP assets.
+            QualitySettings.GetRenderPipelineAssetsForPlatform<UnityEngine.Rendering.RenderPipelineAsset>(group.ToString(), out var pipelines);
+            var levels = QualitySettings.GetActiveQualityLevelsForPlatform(group.ToString()).Select(i => QualitySettings.names[i]);
+            sb.AppendLine($"Qualité de la plateforme : {string.Join(", ", levels)} ; RP : {string.Join(", ", pipelines.Select(p => p != null ? p.name : UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline?.name))}");
             if (target == BuildTarget.Android)
             {
                 sb.AppendLine($"Android : min API {PlayerSettings.Android.minSdkVersion}, cible {PlayerSettings.Android.targetSdkVersion}, archi {PlayerSettings.Android.targetArchitectures}, installation {PlayerSettings.Android.preferredInstallLocation}");
