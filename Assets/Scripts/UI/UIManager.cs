@@ -241,7 +241,8 @@ public class UIManager : MonoBehaviour
 
     public void UpdateScore(int score)
     {
-        if (ScoreText) ScoreText.text = $"Score: {score}";
+        // SetText avec format numérique : pas de chaîne allouée à chaque changement de score (en build).
+        if (ScoreText) ScoreText.SetText("Score: {0}", score);
     }
 
     public void UpdateTime(float timeRemaining)
@@ -263,7 +264,9 @@ public class UIManager : MonoBehaviour
     {
         if (ComboText)
         {
-            ComboText.text = combo > 0 ? $"Combo: x{combo}" : "";
+            // Appelé à chaque coupe : SetText n'alloue pas, contrairement à la chaîne interpolée (≈ 60 o).
+            if (combo > 0) ComboText.SetText("Combo: x{0}", combo);
+            else ComboText.text = "";
         }
     }
 

@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(ParticleSystem))]
@@ -8,19 +7,19 @@ public sealed class AutoDisableFX : MonoBehaviour
 
     ParticleSystem particles;
     ParticleSystem[] systems;
-    Coroutine timer;
-    WaitForSeconds wait;
+    // Retour au pool à Time.time >= returnAt (< 0 : rien en cours). Un minuteur dans Update plutôt
+    // qu'une coroutine par lecture : StartCoroutine allouait 64 o à chaque jus, donc à chaque coupe.
+    // Temps de jeu, comme l'ancien WaitForSeconds : figé en pause, ralenti par le bullet-time.
+    float returnAt = -1f;
 
     void Awake()
     {
         particles = GetComponent<ParticleSystem>();
         systems = GetComponentsInChildren<ParticleSystem>(true);
-        wait = new WaitForSeconds(lifetime);
     }
 
     public void Play(Color? tint)
     {
-        if (timer != null) StopCoroutine(timer);
         particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         if (tint.HasValue)
         {
@@ -33,13 +32,13 @@ public sealed class AutoDisableFX : MonoBehaviour
             }
         }
         particles.Play(true);
-        timer = StartCoroutine(ReturnWhenFinished());
+        returnAt = Time.time + lifetime;
     }
 
-    IEnumerator ReturnWhenFinished()
+    void Update()
     {
-        yield return wait;
-        timer = null;
+        if (returnAt < 0f || Time.time < returnAt) return;
+        returnAt = -1f;
         if (TryGetComponent(out PooledObject pooled))
             pooled.ReturnToPool();
         else
@@ -48,8 +47,7 @@ public sealed class AutoDisableFX : MonoBehaviour
 
     void OnDisable()
     {
-        if (timer != null) StopCoroutine(timer);
-        timer = null;
+        returnAt = -1f;
         particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
     }
 }
