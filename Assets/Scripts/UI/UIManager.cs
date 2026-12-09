@@ -53,6 +53,7 @@ public class UIManager : MonoBehaviour
     private Coroutine scoreRefresh;
     private int highScore;
     private Coroutine timeWarningCo;
+    private readonly WaitForSeconds blinkWait = new WaitForSeconds(0.3f);
     private GameManager gm;
 
     private void Awake()
@@ -187,6 +188,7 @@ public class UIManager : MonoBehaviour
     public void ShowGameOverPanel(int finalScore, int fruits, int bombs)
     {
         StopScoreRefresh();
+        ShowTimeWarning(false);
         if (finalScore > highScore)
         {
             highScore = finalScore;
@@ -208,6 +210,7 @@ public class UIManager : MonoBehaviour
     public void ShowStartMenu()
     {
         StopScoreRefresh();
+        ShowTimeWarning(false);
         SetOnlyActive(StartMenuPanel);
         if (HighScoreText) HighScoreText.text = $"Best: {highScore}";
     }
@@ -262,6 +265,8 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // B3 : appelé une seule fois au passage sous 10 s (GameManager). Avant, il était appelé
+    // à chaque frame et relançait le clignotement avant sa première bascule : il ne se voyait pas.
     public void ShowTimeWarning(bool on)
     {
         if (!TimerText) return;
@@ -269,23 +274,21 @@ public class UIManager : MonoBehaviour
         if (!on)
         {
             if (timeWarningCo != null) StopCoroutine(timeWarningCo);
+            timeWarningCo = null;
             TimerText.color = Color.white;
             return;
         }
 
-        if (timeWarningCo != null) StopCoroutine(timeWarningCo);
-        timeWarningCo = StartCoroutine(AnimateTimeWarning());
+        if (timeWarningCo == null) timeWarningCo = StartCoroutine(AnimateTimeWarning());
     }
 
     // ==================== COROUTINES ====================
     private IEnumerator AnimateTimeWarning()
     {
-        Color warn = Color.red;
-        float blink = 0.3f;
         while (true)
         {
-            TimerText.color = warn;  yield return new WaitForSeconds(blink);
-            TimerText.color = Color.white; yield return new WaitForSeconds(blink);
+            TimerText.color = Color.red;   yield return blinkWait;
+            TimerText.color = Color.white; yield return blinkWait;
         }
     }
 }

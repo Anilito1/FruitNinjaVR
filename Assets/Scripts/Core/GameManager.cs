@@ -68,8 +68,6 @@ public class GameManager : MonoBehaviour
             fruitSpawner.maxSpawnInterval = difficultySettings.GetMaxSpawnInterval();
             fruitSpawner.bombSpawnChance = difficultySettings.GetBombChance();
         }
-
-        Debug.Log($"Difficulté définie: {difficultySettings.GetDifficultyName()} - Vies: {startLives}");
     }
 
     // ==================== CYCLE DE JEU ====================
@@ -130,6 +128,14 @@ public class GameManager : MonoBehaviour
     public void QuitGame()
     {
         if (gameRunning) EndGame();
+        StartCoroutine(QuitAfterRelease());
+    }
+
+    // On quitte le contexte : le contenu Addressables est libéré dans l'ordre
+    // (instances poolées, puis handles, puis Resources.UnloadUnusedAssets) avant de quitter.
+    private IEnumerator QuitAfterRelease()
+    {
+        if (AssetLoader.Instance != null) yield return AssetLoader.Instance.ReleaseAll();
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -189,14 +195,28 @@ public class GameManager : MonoBehaviour
         ui?.UpdateCombo(0);
     }
 
+    // B3 : le temps est décompté à chaque frame (fin de partie exacte), mais le texte TMP
+    // n'est réécrit que quand la seconde affichée change, et l'alerte n'est lancée qu'une fois.
     private IEnumerator GameTimerCoroutine()
     {
+        int shownSecond = Mathf.FloorToInt(gameTimeRemaining);
+        bool warningShown = false;
         while (gameRunning && gameTimeRemaining > 0f)
         {
             gameTimeRemaining -= Time.deltaTime;
-            ui?.UpdateTime(gameTimeRemaining);
 
-            if (gameTimeRemaining <= 10f) ui?.ShowTimeWarning(true);
+            float shown = Mathf.Max(0f, gameTimeRemaining);
+            int second = Mathf.FloorToInt(shown);
+            if (second != shownSecond)
+            {
+                shownSecond = second;
+                ui?.UpdateTime(shown);
+            }
+            if (!warningShown && gameTimeRemaining <= 10f)
+            {
+                warningShown = true;
+                ui?.ShowTimeWarning(true);
+            }
             if (gameTimeRemaining <= 0f) break;
 
             yield return null;
