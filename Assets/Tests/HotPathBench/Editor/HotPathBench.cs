@@ -85,6 +85,9 @@ public static class HotPathBench
             if ((string)phase.GetValue(bench) != "end") return;
             finishing = true;
             endTime = EditorApplication.timeSinceStartup + 1.0; // laisse arriver les dernières frames
+            // Fin du contexte : libération dans l'ordre (instances, handles, UnloadUnusedAssets).
+            var loader = AssetLoader.Instance;
+            if (loader != null) loader.StartCoroutine(loader.ReleaseAll());
         }
         catch (Exception e) { Fail(e); }
     }
