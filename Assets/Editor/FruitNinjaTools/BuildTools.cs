@@ -1,10 +1,19 @@
-// Builds de la Part 1 (Task 4) et relevé de leurs paramètres.
-// Windows : Unity.exe -batchmode -buildTarget StandaloneWindows64 -projectPath . -executeMethod FruitNinjaTools.BuildTools.BuildWindows -quit
-// Quest   : Unity.exe -batchmode -buildTarget Android -projectPath . -executeMethod FruitNinjaTools.BuildTools.BuildQuest -quit
+// Builds du projet final, en batchmode (SwitchActiveBuildTarget fait planter l'éditeur ouvert) :
+//   Unity -batchmode -quit -buildTarget Android            -projectPath . -executeMethod FruitNinjaTools.BuildTools.BuildQuest   [-buildOutput <dossier>] -logFile <log>
+//   Unity -batchmode -quit -buildTarget StandaloneWindows64 -projectPath . -executeMethod FruitNinjaTools.BuildTools.BuildWindows [-buildOutput <dossier>] -logFile <log>
+//   Unity -batchmode -quit -buildTarget StandaloneLinux64   -projectPath . -executeMethod FruitNinjaTools.BuildTools.BuildLinux   [-buildOutput <dossier>] -logFile <log>
+// Le contenu Addressables de la plateforme est construit juste avant le joueur. La scène
+// DemoTools n'entre que dans le build Linux (mode simulateur, sans XR : OpenXR ne vise que
+// Windows et macOS en Standalone). L'APK est signé par keystore
+// si FN_KEYSTORE est défini (alias FN_KEYALIAS, défaut fruitninjavr) ; mots de passe dans
+// FN_KEYSTORE_PASS et FN_KEYALIAS_PASS (défaut : celui du keystore), hors dépôt.
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using UnityEditor;
+using UnityEditor.AddressableAssets;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.XR.Management;
@@ -18,32 +27,69 @@ namespace FruitNinjaTools
     {
         [MenuItem("Tools/Fruit Ninja/Build Windows PCVR")]
         public static void BuildWindows() =>
-            Build(BuildTarget.StandaloneWindows64, BuildTargetGroup.Standalone, "Builds/Windows/FruitNinjaVR.exe");
+            Build(BuildTarget.StandaloneWindows64, BuildTargetGroup.Standalone, "Windows/FruitNinjaVR.exe", "PCVR", false);
 
         [MenuItem("Tools/Fruit Ninja/Build Quest (APK)")]
         public static void BuildQuest() =>
-            Build(BuildTarget.Android, BuildTargetGroup.Android, "Builds/Quest/FruitNinjaVR_Quest.apk");
+            Build(BuildTarget.Android, BuildTargetGroup.Android, "Quest/FruitNinjaVR_Quest.apk", "Quest", false);
 
-        static void Build(BuildTarget target, BuildTargetGroup group, string output)
+        [MenuItem("Tools/Fruit Ninja/Build Linux (simulateur)")]
+        public static void BuildLinux() =>
+            Build(BuildTarget.StandaloneLinux64, BuildTargetGroup.Standalone, "Linux/FruitNinjaVR.x86_64", "PCVR", true);
+
+        static void Build(BuildTarget target, BuildTargetGroup group, string relativeOutput, string content, bool withDemoTools)
         {
+            string output = Path.Combine(OutputRoot(), relativeOutput);
             if (EditorUserBuildSettings.activeBuildTarget != target)
                 EditorUserBuildSettings.SwitchActiveBuildTarget(group, target);
             if (target == BuildTarget.Android)
             {
                 EditorUserBuildSettings.buildAppBundle = false;
                 EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC; // recommandé par Meta
+                // L'export Gradle est incrémental : les bundles d'un ancien contenu y restaient et
+                // partaient dans l'APK (non référencés par le catalogue). Unity réexporte le dossier.
+                FileUtil.DeleteFileOrDirectory("Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/assets/aa");
             }
 
-            var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
-            Directory.CreateDirectory(Path.GetDirectoryName(output));
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            var scenes = EditorBuildSettings.scenes
+                .Where(s => s.enabled && (withDemoTools || Path.GetFileNameWithoutExtension(s.path) != SceneBootstrap.DemoToolsScene))
+                .Select(s => s.path).ToArray();
+            var addressables = AddressableAssetSettingsDefaultObject.Settings;
+            string previousContent = addressables.profileSettings.GetProfileName(addressables.activeProfileId);
+            string keystore = target == BuildTarget.Android ? ApplyKeystore() : null;
+            // OpenXR bloque les builds Linux : loaders XR retirés le temps du build, puis remis.
+            var xrManager = target == BuildTarget.StandaloneLinux64
+                ? XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(group)?.Manager : null;
+            var xrLoaders = xrManager != null ? new List<XRLoader>(xrManager.activeLoaders) : null;
+            xrManager?.TrySetLoaders(new List<XRLoader>());
+            BuildReport report = null;
+            try
             {
-                scenes = scenes,
-                locationPathName = output,
-                target = target,
-                targetGroup = group,
-                options = BuildOptions.None,
-            });
+                if (AddressablesBuild.BuildContent(content))
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(output));
+                    report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                    {
+                        scenes = scenes,
+                        locationPathName = output,
+                        target = target,
+                        targetGroup = group,
+                        options = BuildOptions.None,
+                    });
+                }
+            }
+            finally
+            {
+                if (keystore != null) ClearKeystore();
+                xrManager?.TrySetLoaders(xrLoaders);
+                // Garde l'état versionné des groupes (IncludeInBuild, profil actif).
+                if (previousContent == "PCVR" || previousContent == "Quest") AddressablesSetup.SetPlatform(previousContent);
+            }
+            if (report == null)
+            {
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+                return;
+            }
 
             var s = report.summary;
             var sb = new StringBuilder();
@@ -51,7 +97,11 @@ namespace FruitNinjaTools
             sb.AppendLine($"Résultat : {s.result} ; durée {s.totalTime:mm\\:ss} ; taille rapportée {s.totalSize} octets ; erreurs {s.totalErrors} ; warnings {s.totalWarnings}");
             sb.AppendLine($"Unity {Application.unityVersion}");
             for (int i = 0; i < scenes.Length; i++) sb.AppendLine($"Scène [{i}] {scenes[i]}");
+            sb.AppendLine($"Contenu Addressables : {content}");
+            if (target == BuildTarget.Android)
+                sb.AppendLine(keystore != null ? $"Signature : keystore {Path.GetFileName(keystore)}" : "Signature : clé de debug (FN_KEYSTORE absent)");
             AppendSettings(sb, target, group);
+            if (xrManager != null) sb.AppendLine("XR : aucun loader dans ce build (écran plat, mode simulateur)");
 
             sb.AppendLine("\nPlus gros assets du build (source, octets) :");
             foreach (var a in report.packedAssets.SelectMany(p => p.contents)
@@ -69,6 +119,44 @@ namespace FruitNinjaTools
             if (Application.isBatchMode && s.result != BuildResult.Succeeded) EditorApplication.Exit(1);
         }
 
+        // Dossier de sortie : -buildOutput <dossier> (hors dépôt), sinon Builds/ (ignoré par git).
+        static string OutputRoot()
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-buildOutput");
+            return i >= 0 && i + 1 < args.Length ? args[i + 1] : "Builds";
+        }
+
+        // Signature de l'APK (cours 1, d13). Rien n'est écrit dans ProjectSettings : les
+        // réglages sont remis à zéro après le build.
+        static string ApplyKeystore()
+        {
+            string path = Environment.GetEnvironmentVariable("FN_KEYSTORE");
+            if (string.IsNullOrEmpty(path))
+            {
+                Debug.LogWarning("[BuildTools] FN_KEYSTORE absent : APK signé avec la clé de debug.");
+                return null;
+            }
+            string storePass = Environment.GetEnvironmentVariable("FN_KEYSTORE_PASS");
+            if (string.IsNullOrEmpty(storePass))
+                throw new BuildFailedException("FN_KEYSTORE défini sans FN_KEYSTORE_PASS.");
+            PlayerSettings.Android.useCustomKeystore = true;
+            PlayerSettings.Android.keystoreName = path;
+            PlayerSettings.Android.keystorePass = storePass;
+            PlayerSettings.Android.keyaliasName = Environment.GetEnvironmentVariable("FN_KEYALIAS") ?? "fruitninjavr";
+            PlayerSettings.Android.keyaliasPass = Environment.GetEnvironmentVariable("FN_KEYALIAS_PASS") ?? storePass;
+            return path;
+        }
+
+        static void ClearKeystore()
+        {
+            PlayerSettings.Android.useCustomKeystore = false;
+            PlayerSettings.Android.keystoreName = "";
+            PlayerSettings.Android.keystorePass = "";
+            PlayerSettings.Android.keyaliasName = "";
+            PlayerSettings.Android.keyaliasPass = "";
+        }
+
         static void AppendSettings(StringBuilder sb, BuildTarget target, BuildTargetGroup group)
         {
             var named = NamedBuildTarget.FromBuildTargetGroup(group);
@@ -79,7 +167,7 @@ namespace FruitNinjaTools
             if (target == BuildTarget.Android)
             {
                 sb.AppendLine($"Android : min API {PlayerSettings.Android.minSdkVersion}, cible {PlayerSettings.Android.targetSdkVersion}, archi {PlayerSettings.Android.targetArchitectures}, installation {PlayerSettings.Android.preferredInstallLocation}");
-                sb.AppendLine($"Compression des textures : {EditorUserBuildSettings.androidBuildSubtarget} ; multithread rendering : {PlayerSettings.GetMobileMTRendering(named)} ; compression APK : {EditorUserBuildSettings.androidBuildType}");
+                sb.AppendLine($"Compression des textures : {string.Join(", ", PlayerSettings.Android.textureCompressionFormats)} (sous-cible {EditorUserBuildSettings.androidBuildSubtarget}) ; multithread rendering : {PlayerSettings.GetMobileMTRendering(named)} ; compression APK : {EditorUserBuildSettings.androidBuildType}");
             }
             else
             {

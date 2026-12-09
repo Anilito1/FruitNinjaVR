@@ -12,7 +12,7 @@ namespace FruitNinjaTools
         const string BasePrefab = "Assets/Prefabs/Fruits/Fruit_RedApple.prefab";
         const string BonusPrefab = "Assets/Prefabs/Fruits/Fruit_Bonus.prefab";
         const string BonusMaterial = "Assets/Materials/Fruits/Fruit_Bonus_Gold.mat";
-        const string MainScene = "Assets/Scenes/FruitNinjaVR_Main.unity";
+        const string MainScene = "Assets/Scenes/MainXRScene.unity";
         const int BonusPoints = 50;
 
         [MenuItem("Tools/Fruit Ninja/Créer le fruit bonus")]

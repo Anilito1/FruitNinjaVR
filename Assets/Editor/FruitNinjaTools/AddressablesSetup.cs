@@ -1,6 +1,6 @@
 // Mise en place d'Addressables (Part 2, Task 3) : settings, groupes FX_PCVR / FX_Quest,
-// adresses et labels. Le groupe de chaque plateforme n'est inclus que dans SON build
-// (IncludeInBuild piloté par SetPlatform avant chaque build de contenu).
+// adresses et labels (type + plateforme). Le groupe de chaque plateforme n'est inclus que dans
+// SON build (IncludeInBuild piloté par SetPlatform avant chaque build de contenu).
 // Lancement : Unity.exe -batchmode -projectPath . -executeMethod FruitNinjaTools.AddressablesSetup.Run -quit
 using System.Collections.Generic;
 using System.Linq;
@@ -55,7 +55,7 @@ namespace FruitNinjaTools
                 var entry = settings.CreateOrMoveEntry(guid, group);
                 entry.address = e.address;
                 entry.SetLabel(e.label, true, true);
-                entry.SetLabel(e.group, true, true);
+                entry.SetLabel(PlatformLabel(e.group), true, true);
             }
 
             // Par défaut : profil PCVR actif (le build Quest repositionne via SetPlatform).
@@ -78,7 +78,7 @@ namespace FruitNinjaTools
                     entry = settings.CreateOrMoveEntry(guid, group, false, false);
                     entry.address = e.address;
                     entry.SetLabel(e.label, true, true);
-                    entry.SetLabel(e.group, true, true);
+                    entry.SetLabel(PlatformLabel(e.group), true, true);
                     EditorUtility.SetDirty(group);
                     AssetDatabase.SaveAssets();
                     entry = settings.FindAssetEntry(guid);
@@ -93,6 +93,9 @@ namespace FruitNinjaTools
             Debug.Log($"[AddressablesSetup] Groupes : {string.Join(", ", settings.groups.Select(g => g.name))} ; " +
                       $"entrées : {string.Join(", ", Entries.Select(e => e.group + "/" + e.address))}");
         }
+
+        // Label de plateforme lu par AssetLoader (même adresse dans les deux groupes).
+        static string PlatformLabel(string group) => group == "FX_PCVR" ? AssetLoader.PcvrLabel : AssetLoader.QuestLabel;
 
         // Active le profil et l'inclusion des groupes pour une plateforme ("PCVR" ou "Quest").
         // À appeler AVANT AddressableAssetSettings.BuildPlayerContent et le build du joueur.

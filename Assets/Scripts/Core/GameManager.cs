@@ -37,12 +37,15 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance == null) { Instance = this; DontDestroyOnLoad(gameObject); }
-        else { Destroy(gameObject); }
+        if (Instance == null) Instance = this;
+        else Destroy(gameObject);
     }
 
-    private void Start()
+    // L'UI est dans InteractionScene, chargée en additif par SceneBootstrap.
+    private IEnumerator Start()
     {
+        while (!SceneBootstrap.ScenesReady) yield return null;
+
         fruitSpawner = FindFirstObjectByType<FruitSpawner>();
         ui = FindFirstObjectByType<UIManager>();
 
@@ -106,17 +109,22 @@ public class GameManager : MonoBehaviour
 
     public void RestartGame()
     {
-        CleanupObjects();
+        StopRunningGame();
         ui?.ShowDifficultyPanel(); // Retour à la sélection de difficulté
     }
 
     public void GoToMenu()
     {
+        StopRunningGame();
+        ui?.ShowStartMenu();
+    }
+
+    private void StopRunningGame()
+    {
         gameRunning = false;
         if (gameTimerCoroutine != null) { StopCoroutine(gameTimerCoroutine); gameTimerCoroutine = null; }
         fruitSpawner?.StopSpawning();
         CleanupObjects();
-        ui?.ShowStartMenu();
     }
 
     public void QuitGame()

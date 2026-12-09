@@ -5,6 +5,7 @@
 //   Unity.exe -batchmode -quit -projectPath . -executeMethod FruitNinjaTools.AddressablesBuild.BuildContentPCVR -logFile <log>
 //   Unity.exe -batchmode -quit -buildTarget Android -projectPath . -executeMethod FruitNinjaTools.AddressablesBuild.BuildContentQuest -logFile <log>
 //   puis BenchTools.BuildWindowsDevBench / BuildQuestDevBench (build joueur, même cible active).
+// BuildTools appelle BuildContent lui-même avant chaque build joueur.
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Build;
@@ -16,32 +17,37 @@ namespace FruitNinjaTools
     public static class AddressablesBuild
     {
         [MenuItem("Tools/Fruit Ninja/Contenu Addressables PCVR")]
-        public static void BuildContentPCVR() => BuildContent("PCVR");
+        public static void BuildContentPCVR() => ExitOnFailure(BuildContent("PCVR"));
 
         [MenuItem("Tools/Fruit Ninja/Contenu Addressables Quest")]
-        public static void BuildContentQuest() => BuildContent("Quest");
+        public static void BuildContentQuest() => ExitOnFailure(BuildContent("Quest"));
 
-        static void BuildContent(string platform)
+        static void ExitOnFailure(bool ok)
+        {
+            if (!ok && Application.isBatchMode) EditorApplication.Exit(1);
+        }
+
+        // Construit le contenu de la plateforme pour la cible active ; appelé aussi par BuildTools.
+        public static bool BuildContent(string platform)
         {
             var settings = AddressableAssetSettingsDefaultObject.GetSettings(false);
             if (settings == null)
             {
                 Debug.LogError("[AddressablesBuild] Settings absents : lancer AddressablesSetup.Run d'abord.");
-                EditorApplication.Exit(1);
-                return;
+                return false;
             }
             AddressablesSetup.SetPlatform(platform);
             AddressableAssetSettings.BuildPlayerContent(out AddressablesPlayerBuildResult result);
             if (!string.IsNullOrEmpty(result.Error))
             {
                 Debug.LogError($"[AddressablesBuild] ÉCHEC contenu {platform} : {result.Error}");
-                EditorApplication.Exit(1);
-                return;
+                return false;
             }
             int files = 0;
             foreach (var f in result.FileRegistry.GetFilePaths()) files++;
             Debug.Log($"[AddressablesBuild] Contenu {platform} généré : {files} fichiers, " +
                       $"{result.LocationCount} locations, {result.OutputPath}, durée {result.Duration:F1}s");
+            return true;
         }
     }
 }

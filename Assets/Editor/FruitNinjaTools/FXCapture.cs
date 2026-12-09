@@ -19,7 +19,7 @@ namespace FruitNinjaTools
         [MenuItem("Tools/Fruit Ninja/Captures des effets")]
         public static void Run()
         {
-            EditorSceneManager.OpenScene("Assets/Scenes/FruitNinjaVR_Main.unity");
+            SceneSplit.OpenAll(); // XRRig est dans InteractionScene
             Directory.CreateDirectory(OutDir);
             var stats = new StringBuilder("effet;variante;qualité;particules à t;particules max (somme maxParticles);sous-systèmes;collision;noise;soft particles\n");
 

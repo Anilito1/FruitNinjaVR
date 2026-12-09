@@ -164,7 +164,7 @@ PlayerSettings:
   androidMinAspectRatio: 1
   applicationIdentifier:
     Android: com.AnilBraun.FruitNinjaVR
-    Standalone: com.Unity-Technologies.com.unity.template.urp-blank
+    Standalone: com.AnilBraun.FruitNinjaVR
     iPhone: com.Unity-Technologies.com.unity.template.urp-blank
   buildNumber:
     Standalone: 0

@@ -133,9 +133,9 @@ MonoBehaviour:
     m_LabelNames:
     - default
     - fx
-    - FX_PCVR
+    - PCVR
     - katana
-    - FX_Quest
+    - Quest
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: f7aaece6fbe6cd048b029ba3f3ee7151, type: 2}
