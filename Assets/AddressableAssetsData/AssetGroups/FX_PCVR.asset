@@ -19,21 +19,21 @@ MonoBehaviour:
     m_Address: FX_BombExplosion
     m_ReadOnly: 0
     m_SerializedLabels:
-    - FX_PCVR
+    - PCVR
     - fx
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7d8d4bace21b21c4c8787964d7a4c799
     m_Address: Katana
     m_ReadOnly: 0
     m_SerializedLabels:
-    - FX_PCVR
+    - PCVR
     - katana
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f233d4ec7d0af9e418c957680581013f
     m_Address: FX_FruitJuice
     m_ReadOnly: 0
     m_SerializedLabels:
-    - FX_PCVR
+    - PCVR
     - fx
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0

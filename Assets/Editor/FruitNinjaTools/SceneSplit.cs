@@ -179,7 +179,7 @@ namespace FruitNinjaTools
 
             foreach (var e in errors) Debug.LogError("[SceneCheck] " + e);
             Debug.Log($"[SceneCheck] {(errors.Count == 0 ? "OK" : "ÉCHEC")} : scènes {string.Join(", ", loaded)} ; " +
-                      $"active {SceneManager.GetActiveScene().name}");
+                      $"active {SceneManager.GetActiveScene().name} ; label {AssetLoader.PlatformLabel}");
             EditorApplication.Exit(errors.Count == 0 ? 0 : 1);
         }
     }

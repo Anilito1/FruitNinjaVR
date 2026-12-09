@@ -14,10 +14,11 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 //      mesh/matériaux/textures du bundle : le libérer trop tôt les détruirait) ;
 //   4. à l'arrêt : destruction des instances (pools) PUIS Addressables.Release(handle).
 //
-// Groupes : FX_PCVR (Windows) et FX_Quest (Android), même adresse pour les deux variantes
-// (« FX_FruitJuice », « FX_BombExplosion », « Katana ») : seul le catalogue du build décide
-// quel bundle contient l'asset. La détection de plateforme se fait donc AU BUILD (chaque
-// groupe n'est inclus que dans le build de sa plateforme), plus un contrôle runtime.
+// Groupes : FX_PCVR (Windows, Linux) et FX_Quest (Android), même adresse pour les deux
+// variantes (« FX_FruitJuice », « FX_BombExplosion », « Katana »). Chaque entrée porte aussi
+// le label de sa plateforme (« PCVR » ou « Quest ») : la variante est résolue par
+// l'intersection adresse + label, en éditeur comme en build. Au build, seul le groupe de la
+// plateforme est inclus (BuildTools construit le contenu Addressables avant le joueur).
 public class AssetLoader : MonoBehaviour
 {
     public static AssetLoader Instance { get; private set; }
@@ -25,6 +26,8 @@ public class AssetLoader : MonoBehaviour
     public const string JuiceKey = "FX_FruitJuice";
     public const string ExplosionKey = "FX_BombExplosion";
     public const string KatanaKey = "Katana";
+    public const string PcvrLabel = "PCVR";
+    public const string QuestLabel = "Quest";
 
     // Vrai quand le préchargement est terminé (succès OU échec traité).
     public bool IsReady { get; private set; }
@@ -68,17 +71,20 @@ public class AssetLoader : MonoBehaviour
         }
     }
 
+    // En éditeur, suit la cible de build active (Android = variante Quest).
     public static bool IsQuestPlatform
     {
         get
         {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID
             return true;
 #else
             return false;
 #endif
         }
     }
+
+    public static string PlatformLabel => IsQuestPlatform ? QuestLabel : PcvrLabel;
 
     void Awake()
     {
@@ -98,12 +104,12 @@ public class AssetLoader : MonoBehaviour
         UsedFallback = false;
         LastError = null;
         string suffix = SimulateFailure ? "__FAIL__" : "";
-        Debug.Log($"[AssetLoader] Préchargement Addressables ({(IsQuestPlatform ? "Quest" : "PCVR")})" +
+        Debug.Log($"[AssetLoader] Préchargement Addressables (label {PlatformLabel})" +
                   (SimulateFailure ? " — ÉCHEC SIMULÉ (-benchFailAssets)" : ""));
 
-        var juice = Addressables.LoadAssetAsync<GameObject>(JuiceKey + suffix);
-        var explosion = Addressables.LoadAssetAsync<GameObject>(ExplosionKey + suffix);
-        var katana = Addressables.LoadAssetAsync<GameObject>(KatanaKey + suffix);
+        var juice = LoadVariant(JuiceKey + suffix);
+        var explosion = LoadVariant(ExplosionKey + suffix);
+        var katana = LoadVariant(KatanaKey + suffix);
         yield return juice;
         yield return explosion;
         yield return katana;
@@ -127,6 +133,25 @@ public class AssetLoader : MonoBehaviour
         IsReady = true;
         Debug.Log($"[AssetLoader] Préchargement terminé. fallback={UsedFallback} handles={handles.Count}" +
                   (LastError != null ? $" erreur=\"{LastError}\"" : ""));
+    }
+
+    // Même adresse dans les deux groupes : on charge l'unique entrée qui porte aussi le label
+    // de la plateforme. Zéro ou plusieurs entrées = échec (repli sur la référence directe).
+    static AsyncOperationHandle<GameObject> LoadVariant(string key)
+    {
+        var locations = Addressables.LoadResourceLocationsAsync(
+            new List<object> { key, PlatformLabel }, Addressables.MergeMode.Intersection, typeof(GameObject));
+        return Addressables.ResourceManager.CreateChainOperation(locations, op =>
+        {
+            int count = op.Status == AsyncOperationStatus.Succeeded ? op.Result.Count : 0;
+            if (count == 1)
+            {
+                Debug.Log($"[AssetLoader] '{key}' + label {PlatformLabel} -> {op.Result[0].InternalId}");
+                return Addressables.LoadAssetAsync<GameObject>(op.Result[0]);
+            }
+            return Addressables.ResourceManager.CreateCompletedOperation<GameObject>(null,
+                $"{count} entrée(s) pour '{key}' avec le label {PlatformLabel}");
+        });
     }
 
     // En cas de succès : garde le handle (les clones vivants en dépendent).
