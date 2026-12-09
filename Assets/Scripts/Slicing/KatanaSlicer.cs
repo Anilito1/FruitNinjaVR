@@ -67,7 +67,8 @@ public class KatanaSlicer : MonoBehaviour
     {
         if (slicer == null) return;
         
-        if (Time.time - lastSliceTime < sliceCooldown) return;
+        // Temps réel : le sabre suit la main, même pendant le bullet-time (A4).
+        if (Time.unscaledTime - lastSliceTime < sliceCooldown) return;
 
         // Détection des FRUITS
         if (IsSliceableFruit(other.gameObject))
@@ -145,7 +146,7 @@ public class KatanaSlicer : MonoBehaviour
             }
             // AJOUT: Marquer le fruit comme déjà coupé
             slicedThisFrame.Add(fruit);
-            lastSliceTime = Time.time;
+            lastSliceTime = Time.unscaledTime;
             
             // NOUVEAU : Notifier le GameManager
             if (GameManager.Instance != null)
@@ -195,8 +196,9 @@ public class KatanaSlicer : MonoBehaviour
     private Vector3 CalculateInstantVelocity()
     {
         // Temps réel : la vitesse du sabre reste physique même si Time.timeScale change
-        // (avec deltaTime, un ralenti à 0,3 gonflait la vitesse d'un facteur 3,3).
-        float dt = Time.unscaledDeltaTime;
+        // (avec deltaTime, un ralenti à 0,3 gonflait la vitesse d'un facteur 3,3). Pas de capture
+        // s'il existe (banc, captures de démo), comme le bullet-time.
+        float dt = BulletTime.RealDeltaTime;
         if (dt < 0.0001f) return Vector3.zero;
         return (transform.position - lastPosition) / dt;
     }

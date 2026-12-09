@@ -53,7 +53,6 @@ public class UIManager : MonoBehaviour
     private Coroutine scoreRefresh;
     private int highScore;
     private Coroutine timeWarningCo;
-    private readonly WaitForSeconds blinkWait = new WaitForSeconds(0.3f);
     private GameManager gm;
 
     private void Awake()
@@ -218,7 +217,10 @@ public class UIManager : MonoBehaviour
     // ==================== UPDATES ====================
     IEnumerator RefreshScore()
     {
-        var wait = new WaitForSeconds(scoreRefreshInterval);
+        // Temps réel (A4) : le score doit rester rafraîchi toutes les 0,1 à 0,2 s pour le joueur (E5).
+        // Avec WaitForSeconds, le bullet-time à ×0,35 espacerait les rafraîchissements de 0,43 s.
+        // En pause, le score ne change pas : le rafraîchissement ne fait rien.
+        var wait = new WaitForSecondsRealtime(scoreRefreshInterval);
         while (gm.IsGameRunning())
         {
             yield return wait;
@@ -283,8 +285,12 @@ public class UIManager : MonoBehaviour
     }
 
     // ==================== COROUTINES ====================
+    // Temps réel (A4) : comme le score, l'alerte du minuteur est lue par le joueur ; elle clignote au même
+    // rythme pendant le bullet-time. Une attente par lancement : arrêtée en pleine attente, une instance
+    // partagée garderait son échéance et raccourcirait le 1er clignotement de la partie suivante.
     private IEnumerator AnimateTimeWarning()
     {
+        var blinkWait = new WaitForSecondsRealtime(0.3f);
         while (true)
         {
             TimerText.color = Color.red;   yield return blinkWait;

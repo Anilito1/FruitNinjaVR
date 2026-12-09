@@ -30,6 +30,7 @@ public class GameManager : MonoBehaviour
     private int totalBombsTouched = 0;
 
     private Coroutine gameTimerCoroutine;
+    private BulletTime bulletTime;
 
     // Références
     private FruitSpawner fruitSpawner;
@@ -37,8 +38,13 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        if (Instance != null)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+        if (!TryGetComponent(out bulletTime)) bulletTime = gameObject.AddComponent<BulletTime>();
     }
 
     // L'UI est dans InteractionScene, chargée en additif par SceneBootstrap.
@@ -101,6 +107,7 @@ public class GameManager : MonoBehaviour
         if (gameTimerCoroutine != null) { StopCoroutine(gameTimerCoroutine); gameTimerCoroutine = null; }
         fruitSpawner?.StopSpawning();
         CleanupObjects();
+        ResetTime();
 
         ui?.ShowGameOverPanel(currentScore, totalFruitsSliced, totalBombsTouched);
     }
@@ -123,7 +130,25 @@ public class GameManager : MonoBehaviour
         if (gameTimerCoroutine != null) { StopCoroutine(gameTimerCoroutine); gameTimerCoroutine = null; }
         fruitSpawner?.StopSpawning();
         CleanupObjects();
+        ResetTime();
     }
+
+    // Ne touche timeScale que si la pause ou le ralenti l'ont changé.
+    private void ResetTime()
+    {
+        if (bulletTime.Paused) bulletTime.SetPaused(false);
+        if (bulletTime.Active) bulletTime.Stop();
+    }
+
+    // Pause (timeScale 0) : le ralenti en cours est figé, puis reprend où il en était.
+    public void SetPaused(bool paused)
+    {
+        if (paused && !gameRunning) return;
+        bulletTime.SetPaused(paused);
+    }
+
+    public bool IsPaused() => bulletTime.Paused;
+    public BulletTime BulletTime => bulletTime;
 
     public void QuitGame()
     {
@@ -162,11 +187,16 @@ public class GameManager : MonoBehaviour
         }
         lastFruitTime = t;
 
-        // Fruit bonus (Part 1) : ses points remplacent ceux d'un fruit normal.
-        FruitController fc = fruit != null ? fruit.GetComponentInParent<FruitController>() : null;
+        // Fruit bonus (Part 1) : ses points remplacent ceux d'un fruit normal. Le Slicer a déjà
+        // rendu le fruit coupé au pool (inactif) : sans includeInactive, le bonus n'était jamais reconnu.
+        FruitController fc = fruit != null ? fruit.GetComponentInParent<FruitController>(true) : null;
         bool isBonus = fc != null && fc.isSpecial;
         AddScore(isBonus ? fc.pointsValue : pointsPerFruit);
-        if (isBonus && AudioManager.Instance != null) AudioManager.Instance.PlayScoreBonus();
+        if (isBonus)
+        {
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayScoreBonus();
+            bulletTime.Trigger(); // A4
+        }
         ui?.UpdateCombo(consecutiveFruits);
     }
 
@@ -203,6 +233,8 @@ public class GameManager : MonoBehaviour
         bool warningShown = false;
         while (gameRunning && gameTimeRemaining > 0f)
         {
+            // Temps de jeu : la pause fige le minuteur, et le bullet-time le ralentit avec le
+            // reste du monde (le joueur gagne un peu de temps réel, ce qui fait partie du bonus).
             gameTimeRemaining -= Time.deltaTime;
 
             float shown = Mathf.Max(0f, gameTimeRemaining);
