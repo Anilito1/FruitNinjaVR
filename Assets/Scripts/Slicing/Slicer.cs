@@ -81,6 +81,7 @@ public class Slicer : MonoBehaviour
     int[] surfaceIndices = new int[0];
     int[] capIndices = new int[0];
     readonly Material[] pieceMaterials = new Material[2];
+    Color? sliceEdgeColor;
 
     // Parents de coupe (objets sans MeshFilter) poolés : un parent vide est libre.
     readonly List<Transform> sliceParents = new List<Transform>();
@@ -153,9 +154,14 @@ public class Slicer : MonoBehaviour
     }
 
     // API publique pour le slicing
-    public void Slice(GameObject objectToSlice, Vector3 slicePoint, Vector3 sliceNormal, Color? capColorOverride = null)
+    // edgeColor : liseré de dissolution des morceaux de cette coupe (Ghost Run : couleur du rival) ;
+    // null : celui du matériau de dissolution.
+    public void Slice(GameObject objectToSlice, Vector3 slicePoint, Vector3 sliceNormal, Color? capColorOverride = null,
+                      Color? edgeColor = null)
     {
+        sliceEdgeColor = edgeColor;
         SliceObject(objectToSlice, sliceNormal.normalized, slicePoint, out _, out _, capColorOverride);
+        sliceEdgeColor = null;
     }
 
     // -------------------- couleur de cap --------------------
@@ -686,7 +692,7 @@ public class Slicer : MonoBehaviour
         mf.sharedMesh = mesh;
         if (go.TryGetComponent(out DissolvablePiece dissolve))
         {
-            dissolve.ResetForReuse(surfaceMat, capMat);
+            dissolve.ResetForReuse(surfaceMat, capMat, sliceEdgeColor ?? dissolveMaterial.GetColor(DissolvablePiece.EdgeColorId));
             dissolve.StartDissolve();
         }
         else

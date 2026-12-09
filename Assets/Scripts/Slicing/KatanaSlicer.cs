@@ -3,6 +3,9 @@ using System.Collections.Generic;
 
 public class KatanaSlicer : MonoBehaviour
 {
+    // Ghost Run : coupe du joueur (fruit, point et normale du plan), enregistrée dans le journal de manche.
+    public static event System.Action<GameObject, Vector3, Vector3> FruitSliced;
+
     [Header("Slicing Settings")]
     public float minSliceVelocity = 0.5f; // RÉDUIT de 2.0 à 0.5
     public LayerMask fruitLayer = 1;
@@ -137,6 +140,7 @@ public class KatanaSlicer : MonoBehaviour
             // sabres (le HashSet local ne couvre que ce sabre, et seulement cette frame).
             if (fruitController != null && !fruitController.TryMarkSliced()) return;
 
+            FruitSliced?.Invoke(fruit, slicePoint, sliceNormal);   // avant la coupe : le fruit est encore en place
             slicer.Slice(fruit, slicePoint, sliceNormal);
 
             // Effet de jus au point de contact (Part 1, Task 3)

@@ -82,7 +82,7 @@ public class DissolveBench : MonoBehaviour
         finished = 0;
         StartAll();
         for (int i = 0; i < 3; i++) yield return null;
-        foreach (var piece in pieces) piece.ResetForReuse(material, material); // retour au pool
+        foreach (var piece in pieces) piece.ResetForReuse(material, material, material.GetColor(DissolvablePiece.EdgeColorId)); // retour au pool
         for (int i = 0; i < 40; i++) yield return null;
         int afterReset = finished;
 
@@ -108,7 +108,7 @@ public class DissolveBench : MonoBehaviour
             go.transform.position = new Vector3(i % 32, i / 32, 20f) * 0.3f;
             var piece = go.AddComponent<DissolvablePiece>();
             piece.Initialize(material, strategy);
-            piece.ResetForReuse(material, material);
+            piece.ResetForReuse(material, material, material.GetColor(DissolvablePiece.EdgeColorId));
             piece.Finished += _ => finished++;
             pieces.Add(piece);
         }
@@ -118,7 +118,7 @@ public class DissolveBench : MonoBehaviour
     {
         foreach (var piece in pieces)
         {
-            piece.ResetForReuse(material, material);
+            piece.ResetForReuse(material, material, material.GetColor(DissolvablePiece.EdgeColorId));
             piece.StartDissolve();
         }
     }

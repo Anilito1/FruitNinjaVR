@@ -32,6 +32,7 @@ public class PoolManager : MonoBehaviour
     public int CurrentActiveObjects => active.Count;
     public bool CanSpawn => active.Count < maxActiveObjects;
     public event System.Action<GameObject> Returned;
+    public event System.Action<GameObject> Spawned;   // Ghost Run : numérote les fruits et bombes de la manche
 
     readonly Dictionary<GameObject, GameObjectPool> poolsByPrefab = new Dictionary<GameObject, GameObjectPool>();
 
@@ -74,6 +75,7 @@ public class PoolManager : MonoBehaviour
         {
             active.Add(instance);
             activeSince[instance] = Time.time;
+            Spawned?.Invoke(instance);
         }
         return instance;
     }
