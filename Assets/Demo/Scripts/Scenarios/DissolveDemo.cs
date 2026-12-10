@@ -18,9 +18,9 @@ public class DissolveDemo : DemoScenario
         demo.Info("Shader de dissolution (bruit + bord lumineux) lancé à la coupe, durée 0,4 s.");
         yield return new WaitForSeconds(0.8f);
         Time.timeScale = 0.15f;
-        // La lame passe le fruit vers 0,5 s après le départ du coup (élan 0,25 s + mi-course).
+        // La lame passe le fruit 0,5 s réelle après le départ du coup (élan 0,25 s + mi-course), soit 0,075 s de jeu.
         var swing = demo.Swing(false, at + new Vector3(0.45f, 0f, 0f), at - new Vector3(0.45f, 0f, 0f), new Vector3(0f, 0.15f, 1f), 0.5f);
-        yield return demo.WithShots(swing, 1.1f, null, (0.58f, "debut"), (0.7f, "milieu"), (0.82f, "fin"));
+        yield return demo.WithShots(swing, 0.7f, null, (0.15f, "debut"), (0.27f, "milieu"), (0.4f, "fin"));
         Time.timeScale = 1f;
     }
 }

@@ -2,7 +2,9 @@ using System.Collections;
 using UnityEngine;
 
 // Coupe de maillage (Part 1) : trois fruits immobiles, un coup de sabre horizontal les tranche.
-// Ralenti ×0,3 pendant le coup : les morceaux se dissolvent 0,4 s (temps de jeu) après la coupe.
+// Ralenti ×0,3 du monde pendant le coup ; le sabre garde sa vitesse réelle, comme en bullet-time (A4).
+// La lame traverse les fruits entre 0,5 et 0,8 s réelles après le départ (0,15 à 0,25 s de jeu),
+// puis les morceaux se dissolvent en 0,4 s de jeu.
 public class SliceDemo : DemoScenario
 {
     public override string Id => "coupe";
@@ -22,7 +24,7 @@ public class SliceDemo : DemoScenario
         yield return null;
         Time.timeScale = 0.3f;
         var swing = demo.Swing(false, new Vector3(0.6f, 1.3f, 0.8f), new Vector3(-0.6f, 1.3f, 0.8f), new Vector3(0f, 0.15f, 1f), 0.8f);
-        yield return demo.WithShots(swing, 1.6f, null, (0.6f, "coupe-1"), (0.75f, "coupe-2"), (0.95f, "coupe-3"));
+        yield return demo.WithShots(swing, 1.2f, null, (0.2f, "coupe-1"), (0.3f, "coupe-2"), (0.45f, "coupe-3"));
         Time.timeScale = 1f;
         demo.Info("Chaque fruit est coupé selon le plan de la lame : deux maillages générés, faces de coupe comprises.");
     }
