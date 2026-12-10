@@ -310,16 +310,17 @@ public class DemoDirector : MonoBehaviour
     }
 
     // Coup de sabre : le centre de la lame va de `from` à `to` (repère du joueur), lame orientée
-    // selon `bladeDirection`, puis le sabre revient en garde.
+    // selon `bladeDirection`, puis le sabre revient en garde. `duration` est en temps réel : depuis A4,
+    // KatanaSlicer mesure la vitesse de la lame en temps réel, comme le bras du joueur sous ralenti.
     public IEnumerator Swing(bool left, Vector3 from, Vector3 to, Vector3 bladeDirection, float duration)
     {
         var rotation = Rig.BladeTowards(left, bladeDirection);
-        for (float t = 0f; t < 0.25f; t += Time.deltaTime)
+        for (float t = 0f; t < 0.25f; t += BulletTime.RealDeltaTime)
         {
             Rig.SetBlade(left, Vector3.Lerp(from - (to - from) * 0.3f, from, t / 0.25f), rotation);
             yield return null;
         }
-        for (float t = 0f; t < duration; t += Time.deltaTime)
+        for (float t = 0f; t < duration; t += BulletTime.RealDeltaTime)
         {
             Rig.SetBlade(left, Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / duration)), rotation);
             yield return null;
